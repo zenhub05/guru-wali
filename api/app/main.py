@@ -1,17 +1,31 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.db import get_session
+from app.db import SessionLocal, get_session
 from app.routers import auth as auth_router
+from app.routers import bank_catatan as bank_router
 from app.routers import bimbingan as bimbingan_router
 from app.routers import jurnal as jurnal_router
 from app.routers import pengaturan as pengaturan_router
 from app.routers import siswa as siswa_router
 
-app = FastAPI(title="Guru Wali API")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    from app.services.seed_bank import seed_bank
+
+    async with SessionLocal() as db:
+        await seed_bank(db)
+    yield
+
+
+app = FastAPI(title="Guru Wali API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,6 +39,7 @@ app.add_middleware(
 app.include_router(auth_router.router)
 app.include_router(bimbingan_router.router)
 app.include_router(jurnal_router.router)
+app.include_router(bank_router.router)
 app.include_router(siswa_router.router)
 app.include_router(pengaturan_router.router)
 

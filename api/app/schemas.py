@@ -321,3 +321,55 @@ class JurnalOut(BaseModel):
 class JurnalList(BaseModel):
     items: list[JurnalOut]
     total: int
+
+
+# --- bank catatan ---
+
+
+class BankCatatanIn(BaseModel):
+    kategori: str
+    topik: str
+    tindak_lanjut: str
+
+    @field_validator("kategori")
+    @classmethod
+    def _kategori(cls, v: str) -> str:
+        return _check_in(v, JENIS_VALUES, "kategori")
+
+    @field_validator("topik", "tindak_lanjut")
+    @classmethod
+    def _text(cls, v: str, info) -> str:
+        if not v.strip():
+            raise ValueError(f"{info.field_name} wajib diisi")
+        return v.strip()
+
+
+class BankCatatanPatch(BaseModel):
+    kategori: str | None = None
+    topik: str | None = None
+    tindak_lanjut: str | None = None
+    urutan: int | None = Field(default=None, ge=1)
+
+    @field_validator("kategori")
+    @classmethod
+    def _kategori(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, JENIS_VALUES, "kategori")
+
+    @field_validator("topik", "tindak_lanjut")
+    @classmethod
+    def _text(cls, v: str | None, info) -> str | None:
+        if v is None:
+            return None
+        if not v.strip():
+            raise ValueError(f"{info.field_name} wajib diisi")
+        return v.strip()
+
+
+class BankCatatanOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    kategori: str
+    topik: str
+    tindak_lanjut: str
+    urutan: int

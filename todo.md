@@ -12,10 +12,10 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 
 ## Fase 1 — Data Inti
 
-- [ ] Task 5: Siswa — CRUD, pencarian, filter kelas
-- [ ] Task 6: Bimbingan — CRUD dan filter
-- [ ] Task 7: Jurnal
-- [ ] Task 8: Bank catatan + seed 40 entri
+- [x] Task 5: Siswa — CRUD, pencarian, filter kelas
+- [x] Task 6: Bimbingan — CRUD dan filter
+- [x] Task 7: Jurnal
+- [x] Task 8: Bank catatan + seed 40 entri
 
 ## Fase 2 — Olah Data
 

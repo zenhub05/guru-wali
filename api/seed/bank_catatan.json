@@ -1,0 +1,242 @@
+[
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Penurunan nilai Matematika pada ujian sumatif",
+    "tindak_lanjut": "Koordinasi dengan guru mapel untuk tugas tambahan/remedial.",
+    "urutan": 1
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Strategi persiapan menghadapi ujian akhir sekolah.",
+    "tindak_lanjut": "Membantu siswa menyusun jadwal belajar mandiri di rumah.",
+    "urutan": 2
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Kesulitan memahami materi literasi bahasa Inggris.",
+    "tindak_lanjut": "Menyarankan penggunaan aplikasi belajar atau kamus digital.",
+    "urutan": 3
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Kehadiran yang rendah berdampak pada nilai tugas",
+    "tindak_lanjut": "Memanggil orang tua untuk mendiskusikan hambatan kehadiran.",
+    "urutan": 4
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Pemilihan jurusan atau peminatan di perguruan tinggi",
+    "tindak_lanjut": "Konsultasi bersama guru BK mengenai minat dan bakat.",
+    "urutan": 5
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Siswa sering terlambat mengumpulkan tugas proyek.",
+    "tindak_lanjut": "Memberikan pendampingan manajemen waktu dan target harian.",
+    "urutan": 6
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Potensi akademik tinggi namun kurang motivasi",
+    "tindak_lanjut": "Memberikan apresiasi dan tantangan proyek baru agar lebih bersemangat.",
+    "urutan": 7
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Kendala belajar karena gangguan penglihatan.",
+    "tindak_lanjut": "Mengusulkan perpindahan tempat duduk ke barisan depan.",
+    "urutan": 8
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Kurangnya konsentrasi saat jam pelajaran terakhir.",
+    "tindak_lanjut": "Menyarankan membawa bekal nutrisi yang cukup dan istirahat efektif.",
+    "urutan": 9
+  },
+  {
+    "kategori": "Pendampingan Akademik",
+    "topik": "Pemanfaatan perpustakaan untuk referensi tugas",
+    "tindak_lanjut": "Mengajak siswa mengunjungi perpustakaan sekolah bersama-sama.",
+    "urutan": 10
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Minat tinggi pada bidang pemrograman/IT.",
+    "tindak_lanjut": "Mengarahkan siswa untuk mengikuti kursus coding online.",
+    "urutan": 1
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Kemampuan berbicara di depan umum (Public Speaking)",
+    "tindak_lanjut": "Menunjuk siswa menjadi petugas upacara atau moderator diskusi kelas.",
+    "urutan": 2
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "PKL dalam rangka mempersiapkan tantangan di dunia kerja",
+    "tindak_lanjut": "Memberikan pengarahan dan diminta mengikuti arahan mentor dari DUDI.",
+    "urutan": 3
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Peningkatan kemampuan menulis kreatif (cerpen/puisi)",
+    "tindak_lanjut": "Mendorong siswa mengirimkan karya ke majalah dinding atau lomba literasi.",
+    "urutan": 4
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Ketertarikan pada riset dan penelitian ilmiah",
+    "tindak_lanjut": "Membimbing siswa dalam menyusun proposal penelitian sederhana.",
+    "urutan": 5
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Kemampuan penguasaan bahasa asing selain bahasa Inggris",
+    "tindak_lanjut": "Memberikan informasi kursus bahasa atau klub bahasa di sekolah.",
+    "urutan": 6
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Pengembangan bakat di bidang seni musik/vokal/MC Bahasa Jawa/inggris",
+    "tindak_lanjut": "Memberikan kesempatan tampil pada saat ada acara pentas seni sekolah.",
+    "urutan": 7
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Kompetensi kepemimpinan dalam organisasi.",
+    "tindak_lanjut": "Mendorong siswa mencalonkan diri sebagai pengurus OSIS/PRAMUKA/PMR",
+    "urutan": 8
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Penguasaan teknologi digital untuk presentasi.",
+    "tindak_lanjut": "Memberikan pelatihan singkat penggunaan Canva atau PowerPoint.",
+    "urutan": 9
+  },
+  {
+    "kategori": "Pengembangan Kompetensi",
+    "topik": "Minat pada bidang kewirausahaan (Entrepreneurship)",
+    "tindak_lanjut": "Melibatkan siswa dalam kegiatan bazzar atau kantin kejujuran dan Jualan Online",
+    "urutan": 10
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan mengelola emosi saat menghadapi tekanan",
+    "tindak_lanjut": "Latihan teknik pernapasan dan berpikir positif.",
+    "urutan": 1
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan bekerja dalam tim (Teamwork)",
+    "tindak_lanjut": "Memberikan tugas kelompok dengan peran yang bergantian.",
+    "urutan": 2
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan berpikir kritis dalam memecahkan masalah.",
+    "tindak_lanjut": "Diskusi studi kasus mengenai isu-isu sosial di lingkungan sekolah.",
+    "urutan": 3
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan komunikasi dengan teman sebaya",
+    "tindak_lanjut": "Roleplay cara menyampaikan pendapat tanpa menyakiti orang lain.",
+    "urutan": 4
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan manajemen keuangan saku",
+    "tindak_lanjut": "Edukasi mengenai pentingnya menabung dan skala prioritas.",
+    "urutan": 5
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan dasar pertolongan pertama (PMR).",
+    "tindak_lanjut": "Mengikutsertakan siswa dalam pelatihan UKS/PMR.",
+    "urutan": 6
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan literasi digital dan keamanan internet.",
+    "tindak_lanjut": "Sosialisasi etika berkomunikasi di media sosial.",
+    "urutan": 7
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan desain grafis untuk kebutuhan kelas",
+    "tindak_lanjut": "Menugaskan siswa membuat poster edukasi kelas.",
+    "urutan": 8
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan menyusun laporan kegiatan yang sistematis",
+    "tindak_lanjut": "Memberikan template dan bimbingan penulisan laporan.",
+    "urutan": 9
+  },
+  {
+    "kategori": "Pengembangan Keterampilan",
+    "topik": "Keterampilan adaptasi di lingkungan baru.",
+    "tindak_lanjut": "Melakukan sesi sharing antarsiswa untuk mempererat pertemanan.",
+    "urutan": 10
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Kedisiplinan dalam penggunaan seragam dan atribut sekolah",
+    "tindak_lanjut": "Memberikan teguran lisan dan pembinaan secara persuasif.",
+    "urutan": 1
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Penanaman sikap kejujuran saat ujian.",
+    "tindak_lanjut": "Menekankan nilai integritas di atas nilai akademik.",
+    "urutan": 2
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Budaya antre dan menghargai hak orang lain.",
+    "tindak_lanjut": "Praktik langsung saat kegiatan di kantin atau perpustakaan.",
+    "urutan": 3
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Sikap empati terhadap teman yang terkena musibah",
+    "tindak_lanjut": "Mengoordinasi pengumpulan dana sosial atau kunjungan.",
+    "urutan": 4
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Tanggung jawab terhadap kebersihan lingkungan kelas.",
+    "tindak_lanjut": "Mengevaluasi jadwal piket secara berkala.",
+    "urutan": 5
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Sopan santun dalam berbicara kepada guru dan staf",
+    "tindak_lanjut": "Memberikan teladan dan pembiasaan 5S (Senyum, Sapa, Salam, Sopan, Santun).",
+    "urutan": 6
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Ketekunan dalam menyelesaikan tugas yang sulit",
+    "tindak_lanjut": "Memberikan motivasi agar tidak mudah menyerah (Growth Mindset)",
+    "urutan": 7
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Rasa cinta tanah air dan nasionalisme",
+    "tindak_lanjut": "Diskusi mengenai tokoh pahlawan atau prestasi bangsa.",
+    "urutan": 8
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Ketaatan dalam menjalankan ibadah sesuai agama masing-masing.",
+    "tindak_lanjut": "Monitoring kehadiran di kegiatan kerohanian sekolah.",
+    "urutan": 9
+  },
+  {
+    "kategori": "Pembentukan Karakter",
+    "topik": "Sikap rendah hati dan mau menerima kritik",
+    "tindak_lanjut": "Sesi refleksi diri di akhir pekan bersama wali kelas.",
+    "urutan": 10
+  }
+]
