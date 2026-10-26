@@ -5,7 +5,7 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 
 ## Fase 0 — Fondasi
 
-- [x] Task 1: Scaffold repo, Docker Compose, health check
+- [x] Task 1: Scaffold repo (native), health check
 - [x] Task 2: Model ORM dan migrasi awal
 - [x] Task 3: Auth satu password
 - [x] Task 4: Pengaturan sekolah, guru, periode aktif

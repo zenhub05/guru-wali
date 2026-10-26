@@ -71,10 +71,10 @@ Proyek ini gagal walaupun teknisnya jalan, kalau:
 
 | Aspek | Keputusan |
 |---|---|
-| Deployment | Lokal, satu laptop. `docker compose up` lalu buka `localhost:3000` |
-| Internet | Tidak dibutuhkan setelah image ter-pull |
+| Deployment | Lokal, satu laptop, native Windows (tanpa Docker/WSL). API `:8000`, web `localhost:3000` |
+| Internet | Tidak dibutuhkan setelah dependency terpasang |
 | OS target | Windows 11 |
-| Data | PostgreSQL 16 di container, volume persisten |
+| Data | PostgreSQL 17 sebagai service Windows (`postgresql-x64-17`), database `guruwali` |
 | Bahasa UI | Indonesia |
 | Zona waktu | Asia/Jakarta |
 
@@ -84,11 +84,11 @@ Proyek ini gagal walaupun teknisnya jalan, kalau:
 |---|---|
 | Frontend | Next.js 15 (App Router), TypeScript, TailwindCSS v4, shadcn/ui, Recharts, TanStack Table |
 | Backend | FastAPI, Python 3.12, SQLAlchemy 2 (async), Alembic, Pydantic v2 |
-| Database | PostgreSQL 16 |
+| Database | PostgreSQL 17 (winget tidak menyediakan 16; fitur yang dipakai sama) |
 | Auth | Satu password lokal, cookie session HttpOnly, `SECRET_KEY` dari `.env` |
-| PDF | WeasyPrint (HTML template → PDF) |
+| PDF | Template Jinja2 → HTML → Microsoft Edge headless `--print-to-pdf` (bawaan Windows 11) |
 | Excel | openpyxl (import + export) |
-| Orkestrasi | Docker Compose (db, api, web) |
+| Menjalankan | Python 3.12 venv (`api/.venv`) + `uvicorn`; Node.js + `npm` untuk web |
 
 ## 8. Model Data
 
@@ -205,8 +205,10 @@ Aturan:
 
 ## 11. Ekspor
 
-**PDF** — WeasyPrint dari template Jinja2. Ukuran A4, margin 2cm, font serif untuk badan laporan
-(mengikuti nuansa dokumen resmi sekolah).
+**PDF** — template Jinja2 dirender ke HTML, lalu dicetak oleh Microsoft Edge headless
+(`--print-to-pdf`). Ukuran A4 lewat CSS `@page`, margin 2cm, font serif untuk badan laporan
+(mengikuti nuansa dokumen resmi sekolah). Path Edge bisa diganti lewat env `BROWSER_PATH`
+(misalnya ke Chrome) bila Edge tidak ada.
 **Excel** — openpyxl, satu workbook dengan sheet `Bimbingan` dan `Jurnal`, header tebal,
 kolom auto-width, filter otomatis di baris header.
 

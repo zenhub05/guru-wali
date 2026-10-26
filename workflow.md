@@ -62,9 +62,8 @@ Sebelum merge, periksa lima hal ini:
 ## 7. Rilis
 
 ```bash
-docker compose down
-docker compose build --no-cache
-docker compose up -d
+cd api && .venv/Scripts/python -m pip install -e ".[dev]" && .venv/Scripts/python -m alembic upgrade head
+cd web && npm ci && npm run build && npm start
 ```
 Lalu jalankan daftar Kriteria Penerimaan di `PRD.md` §8 secara manual dari browser.
 Bila satu langkah gagal, rilis ditahan.
@@ -74,6 +73,6 @@ Bila satu langkah gagal, rilis ditahan.
 Backup pertama segera setelah import data awal:
 
 ```bash
-docker exec <db> pg_dump -U postgres guruwali > backup-$(date +%F).sql
+pg_dump -U postgres -h localhost guruwali > backup-$(date +%F).sql
 ```
 Simpan di luar folder proyek.

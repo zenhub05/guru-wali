@@ -86,7 +86,7 @@ Satu orang: guru wali. Memegang 2 kelas dalam 1 jurusan. Tidak ada pengguna lain
 | Waktu muat halaman | < 1 detik pada data 100 siswa / 2.000 bimbingan |
 | Waktu buat PDF satu siswa | < 2 detik |
 | Offline | Berfungsi penuh tanpa internet setelah image ter-pull |
-| Data | Persisten di volume Docker, bertahan setelah `docker compose down` |
+| Data | Persisten di PostgreSQL 17 (service Windows), bertahan setelah aplikasi/laptop dimatikan |
 | Ukuran layar | Optimal 1280px ke atas |
 | Bahasa | Indonesia, istilah enum tidak diterjemahkan |
 | Keamanan | Cookie sesi HttpOnly, password tidak disimpan di kode |
@@ -100,7 +100,7 @@ Rilis dianggap selesai bila seluruh alur ini berjalan tanpa langkah manual di lu
 3. Ganti periode aktif → data periode lama tetap ada dan bisa difilter.
 4. Buka laporan siswa → PDF berisi data sekolah, guru, siswa, tabel bimbingan, blok tanda tangan.
 5. Ekspor Excel → dua sheet dengan header yang sama seperti laporan cetak.
-6. `docker compose down` lalu `up` → semua data masih ada.
+6. Hentikan `uvicorn` dan `npm run dev`, nyalakan lagi → semua data masih ada.
 
 ## 9. Metrik Keberhasilan
 

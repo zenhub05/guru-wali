@@ -50,14 +50,15 @@ ikuti resepnya; jangan improvisasi.
 ## 6. Menjalankan ulang dari nol
 
 ```bash
-docker compose down -v      # hapus volume, data hilang
-docker compose up -d --build
+psql -U postgres -h localhost -c "DROP DATABASE guruwali;"    # data hilang
+psql -U postgres -h localhost -c "CREATE DATABASE guruwali;"
+cd api && .venv/Scripts/python -m alembic upgrade head
 ```
-Hati-hati: `-v` menghapus seluruh data. Backup dulu bila perlu.
+Hati-hati: `DROP DATABASE` menghapus seluruh data. Backup dulu bila perlu.
 
 ## 7. Backup dan restore
 
 ```bash
-docker exec <db> pg_dump -U postgres guruwali > backup.sql
-docker exec -i <db> psql -U postgres guruwali < backup.sql
+pg_dump -U postgres -h localhost guruwali > backup.sql
+psql -U postgres -h localhost guruwali < backup.sql
 ```

@@ -10,8 +10,7 @@ bahasa Indonesia. Baca `design.md` sebelum mengubah perilaku, `PRD.md` sebelum m
 ## Perintah
 
 ```bash
-docker compose up -d --build          # jalankan seluruh stack
-docker compose logs -f api            # log backend
+cd api && .venv/Scripts/python -m uvicorn app.main:app --port 8000   # jalankan backend
 cd api && pytest -v                   # seluruh test backend
 cd api && pytest tests/test_siswa.py -v
 cd api && alembic revision --autogenerate -m "pesan"

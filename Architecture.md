@@ -6,7 +6,7 @@
 
 ## 1. Bentuk Sistem
 
-Tiga container di satu mesin, dijalankan lewat Docker Compose.
+Tiga proses native di satu laptop Windows 11. Tidak ada Docker, tidak ada WSL.
 
 ```
 Browser (desktop, 1280px+)
@@ -15,12 +15,12 @@ Browser (desktop, 1280px+)
 ┌──────────────────┐        ┌──────────────────┐        ┌──────────────┐
 │  web             │  REST  │  api             │  SQL   │  db          │
 │  Next.js 15      │───────▶│  FastAPI         │───────▶│  PostgreSQL  │
-│  :3000           │        │  :8000           │        │  :5432       │
+│  :3000  (npm)    │        │  :8000 (uvicorn) │        │  :5432 (svc) │
 └──────────────────┘        └──────────────────┘        └──────────────┘
                                     │
-                                    ├── WeasyPrint  → PDF
-                                    ├── openpyxl    → XLSX
-                                    └── Jinja2      → HTML template
+                                    ├── Jinja2      → HTML template
+                                    ├── Edge headless (--print-to-pdf) → PDF
+                                    └── openpyxl    → XLSX
 ```
 
 Frontend tidak menyimpan state domain. Semua keputusan (validasi enum, periode, agregasi,
@@ -100,8 +100,9 @@ Keputusan penting:
 dikembalikan tanpa menulis DB → pengguna konfirmasi → parse ulang + upsert dalam satu transaksi.
 Parse dua kali disengaja: mencegah penulisan data yang belum dilihat pengguna.
 
-**Laporan PDF:** query bimbingan sesuai filter → render Jinja2 → `WeasyPrint.HTML(...).write_pdf()`
-→ `StreamingResponse`. Tidak ada file sementara di disk.
+**Laporan PDF:** query bimbingan sesuai filter → render Jinja2 → HTML ditulis ke direktori
+sementara → `msedge --headless --print-to-pdf` → byte PDF dikirim sebagai `Response` → direktori
+sementara dihapus. Edge dijalankan sebagai subprocess dengan batas waktu.
 
 **Dashboard:** satu endpoint, beberapa query agregat dalam satu sesi. Tidak ada cache — data kecil,
 dan nilai yang selalu segar lebih penting daripada 50ms.
@@ -122,27 +123,47 @@ dan nilai yang selalu segar lebih penting daripada 50ms.
 
 | Kondisi | Perilaku |
 |---|---|
-| DB belum siap saat api start | `depends_on: condition: service_healthy` + retry koneksi di startup |
-| Migrasi belum jalan | Container api menjalankan `alembic upgrade head` sebelum server |
+| DB belum siap saat api start | Service `postgresql-x64-17` berjalan otomatis saat Windows menyala; `pool_pre_ping` menyambung ulang koneksi putus |
+| Migrasi belum jalan | Jalankan `alembic upgrade head` sebelum `uvicorn` (bagian dari langkah start, lihat §8) |
 | Excel tanpa baris siswa | `siswa_valid = 0` + pesan jelas di `errors`; data sekolah tetap bisa disimpan |
-| PDF gagal render | 500 dengan pesan generik; detail di log container, bukan di response |
+| PDF gagal render | 500 dengan pesan generik; detail di log uvicorn, bukan di response |
+| Edge tidak ditemukan / macet | 500 dengan pesan "Browser untuk PDF tidak ditemukan"; subprocess dihentikan setelah batas waktu |
 | Nama siswa sangat panjang | Wrap di tabel, kolom laporan memakai lebar persentase |
 
-## 8. Deployment
+## 8. Menjalankan (native Windows)
 
-```
-docker compose up -d --build
-  db   → postgres:16-alpine, volume pgdata, healthcheck pg_isready
-  api  → build ./api, port 8000, depends_on db healthy
-  web  → build ./web, port 3000, NEXT_PUBLIC_API_URL=http://localhost:8000
+Prasyarat sekali pasang: PostgreSQL 17 (service `postgresql-x64-17`), Python 3.12, Node.js,
+Microsoft Edge (bawaan Windows 11).
+
+```bash
+# 1. database (sekali saja)
+psql -U postgres -h localhost -c "CREATE DATABASE guruwali;"
+
+# 2. api
+cd api
+py -3.12 -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"
+cp ../.env.example .env            # isi APP_PASSWORD dan SECRET_KEY
+.venv/Scripts/python -m alembic upgrade head
+.venv/Scripts/python -m uvicorn app.main:app --port 8000
+
+# 3. web (terminal kedua)
+cd web
+npm install
+npm run dev                        # http://localhost:3000
 ```
 
-Backup: `docker exec <db> pg_dump -U postgres guruwali > backup.sql`.
-Restore: `docker exec -i <db> psql -U postgres guruwali < backup.sql`.
+Data tersimpan di direktori data PostgreSQL (`C:\Program Files\PostgreSQL\17\data`) dan
+bertahan setelah aplikasi atau laptop dimatikan.
+
+Backup: `pg_dump -U postgres -h localhost guruwali > backup.sql`
+Restore: `psql -U postgres -h localhost guruwali < backup.sql`
+(`pg_dump`/`psql` ada di `C:\Program Files\PostgreSQL\17\bin`.)
 
 ## 9. Yang Sengaja Tidak Ada
 
 - Cache layer (Redis) — data kecil, satu pengguna.
 - Antrean pekerjaan — tidak ada tugas latar belakang.
-- Observability stack — cukup log container.
+- Observability stack — cukup log uvicorn di terminal.
+- Docker/WSL — satu laptop Windows, tiga proses native lebih sederhana dan tanpa VM.
 - Migrasi otomatis saat ada perubahan skema yang merusak — migrasi ditulis manual.
