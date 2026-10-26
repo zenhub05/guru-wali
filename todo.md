@@ -19,10 +19,10 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 
 ## Fase 2 — Olah Data
 
-- [ ] Task 9: Dashboard agregat
-- [ ] Task 10: Import Excel
-- [ ] Task 11: Ekspor Excel
-- [ ] Task 12: Laporan PDF
+- [x] Task 9: Dashboard agregat
+- [x] Task 10: Import Excel
+- [x] Task 11: Ekspor Excel
+- [x] Task 12: Laporan PDF
 
 ## Fase 3 — Antarmuka
 

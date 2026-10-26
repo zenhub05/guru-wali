@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_password: str = ""
     secret_key: str = "dev-secret-change-me"
     cors_origin: str = "http://localhost:3000"
+    browser_path: str = ""  # kosong = cari Edge lalu Chrome otomatis
 
 
 settings = Settings()

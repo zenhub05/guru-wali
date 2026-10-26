@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Laporan Guru Wali{% endblock %}
+{% block body %}
+{% for hal in halaman %}
+<section class="halaman">
+  <div class="kop">
+    <div class="sekolah">{{ sekolah.nama_sekolah }}</div>
+    <div class="judul">LAPORAN GURU WALI</div>
+    <div class="sub">KONDISI INDIVIDU SISWA BIMBINGAN</div>
+    {% if periode %}<div class="periode">Tahun Ajaran {{ periode }}</div>{% endif %}
+  </div>
+
+  <table class="identitas"><tr>
+    <td><h3>DATA GURU WALI</h3>
+      <table class="kv">
+        <tr><td>NAMA GURU WALI</td><td>: {{ guru.nama }}</td></tr>
+        <tr><td>NIP</td><td>: {{ guru.nip }}</td></tr>
+        <tr><td>Email</td><td>: {{ guru.email }}</td></tr>
+        <tr><td>HP/WA</td><td>: {{ guru.hp }}</td></tr>
+      </table></td>
+    <td><h3>DATA SISWA BIMBINGAN</h3>
+      <table class="kv">
+        <tr><td>NAMA SISWA BIMBINGAN</td><td>: {{ hal.siswa.nama }}</td></tr>
+        <tr><td>NIS</td><td>: {{ hal.siswa.nis }}</td></tr>
+        <tr><td>KELAS</td><td>: {{ hal.siswa.kelas }}</td></tr>
+      </table></td>
+  </tr></table>
+
+  <table class="data">
+    <colgroup><col style="width:5%"><col style="width:11%"><col style="width:14%">
+      <col style="width:14%"><col style="width:22%"><col style="width:22%"><col style="width:12%"></colgroup>
+    <thead><tr>
+      <th>NO</th><th>TANGGAL</th><th>NAMA SISWA</th><th>JENIS BIMBINGAN</th>
+      <th>CATATAN BIMBINGAN<br>(TOPIK ATAU MASALAH YANG DIBAHAS)</th>
+      <th>TINDAK LANJUT</th><th>STATUS BIMBINGAN</th>
+    </tr></thead>
+    <tbody>
+    {% for r in hal.rows %}
+      <tr><td class="tengah">{{ loop.index }}</td><td class="tengah">{{ r.tanggal }}</td>
+        <td>{{ hal.siswa.nama }}</td><td>{{ r.jenis }}</td><td>{{ r.catatan }}</td>
+        <td>{{ r.tindak_lanjut }}</td><td class="tengah">{{ r.status }}</td></tr>
+    {% else %}
+      <tr><td colspan="7" class="kosong">Belum ada catatan bimbingan pada periode ini.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "_ttd.html" %}
+</section>
+{% endfor %}
+{% endblock %}

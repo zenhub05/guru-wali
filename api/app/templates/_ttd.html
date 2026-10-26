@@ -1,0 +1,11 @@
+<table class="ttd">
+  <tr><td></td><td>{{ tempat_tanggal }}</td></tr>
+  <tr>
+    <td>Mengetahui<br>Kepala Sekolah
+      <div class="nama">{{ sekolah.nama_kepala_sekolah or "...................................." }}</div>
+      NIP. {{ sekolah.nip_kepala_sekolah }}</td>
+    <td><br>Guru Wali
+      <div class="nama">{{ guru.nama or "...................................." }}</div>
+      NIP. {{ guru.nip }}</td>
+  </tr>
+</table>
