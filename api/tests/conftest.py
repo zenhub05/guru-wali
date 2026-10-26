@@ -27,6 +27,19 @@ async def engine(db_url):
     await eng.dispose()
 
 
+@pytest.fixture(autouse=True)
+async def clean_tables(engine):
+    yield
+    from app.models import Base
+
+    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
+    if tables:
+        from sqlalchemy import text
+
+        async with engine.begin() as conn:
+            await conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
+
+
 @pytest.fixture
 async def session(engine):
     maker = async_sessionmaker(engine, expire_on_commit=False)
