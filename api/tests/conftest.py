@@ -65,9 +65,18 @@ async def _build_client(engine, password: str):
 
 
 @pytest.fixture
+async def client_anon(engine):
+    c = await _build_client(engine, "rahasia")
+    async with c:
+        yield c
+
+
+@pytest.fixture
 async def client(engine):
     c = await _build_client(engine, "rahasia")
     async with c:
+        r = await c.post("/api/auth/login", json={"password": "rahasia"})
+        assert r.status_code == 204
         yield c
 
 
