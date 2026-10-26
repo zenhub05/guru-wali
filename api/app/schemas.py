@@ -228,3 +228,96 @@ class BimbinganOut(BaseModel):
 class BimbinganList(BaseModel):
     items: list[BimbinganOut]
     total: int
+
+
+# --- jurnal ---
+
+from datetime import time as _time  # noqa: E402
+
+from pydantic import Field, model_validator  # noqa: E402
+
+
+class _JurnalFields(BaseModel):
+    @field_validator("topik", "tindak_lanjut", check_fields=False)
+    @classmethod
+    def _text(cls, v: str | None, info) -> str | None:
+        if v is None:
+            return None
+        if not v.strip():
+            raise ValueError(f"{info.field_name} wajib diisi")
+        return v.strip()
+
+    @field_validator("kelompok", check_fields=False)
+    @classmethod
+    def _kelompok(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = " ".join(v.split())
+        return v or None
+
+    @field_validator("fokus", check_fields=False)
+    @classmethod
+    def _fokus(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, JENIS_VALUES, "fokus")
+
+    @field_validator("tahun_ajaran", check_fields=False)
+    @classmethod
+    def _tahun(cls, v: str | None) -> str | None:
+        return None if v is None else _check_tahun_ajaran(v)
+
+    @field_validator("semester", check_fields=False)
+    @classmethod
+    def _semester(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, SEMESTER_VALUES, "semester")
+
+
+class JurnalIn(_JurnalFields):
+    tanggal: _date
+    waktu: _time
+    siswa_id: int | None = None
+    kelompok: str | None = None
+    fokus: str
+    topik: str
+    tindak_lanjut: str
+    durasi_menit: int = Field(ge=1, le=600)
+    tahun_ajaran: str | None = None
+    semester: str | None = None
+
+    @model_validator(mode="after")
+    def _subjek(self):
+        if self.siswa_id is None and not self.kelompok:
+            raise ValueError("Pilih siswa atau isi kelompok")
+        return self
+
+
+class JurnalPatch(_JurnalFields):
+    tanggal: _date | None = None
+    waktu: _time | None = None
+    siswa_id: int | None = None
+    kelompok: str | None = None
+    fokus: str | None = None
+    topik: str | None = None
+    tindak_lanjut: str | None = None
+    durasi_menit: int | None = Field(default=None, ge=1, le=600)
+    tahun_ajaran: str | None = None
+    semester: str | None = None
+
+
+class JurnalOut(BaseModel):
+    id: int
+    tanggal: _date
+    waktu: _time
+    tahun_ajaran: str
+    semester: str
+    siswa_id: int | None
+    nama_siswa: str | None
+    kelompok: str | None
+    fokus: str
+    topik: str
+    tindak_lanjut: str
+    durasi_menit: int
+
+
+class JurnalList(BaseModel):
+    items: list[JurnalOut]
+    total: int

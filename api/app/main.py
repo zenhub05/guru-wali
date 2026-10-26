@@ -7,6 +7,7 @@ from app.config import settings
 from app.db import get_session
 from app.routers import auth as auth_router
 from app.routers import bimbingan as bimbingan_router
+from app.routers import jurnal as jurnal_router
 from app.routers import pengaturan as pengaturan_router
 from app.routers import siswa as siswa_router
 
@@ -23,6 +24,7 @@ app.add_middleware(
 
 app.include_router(auth_router.router)
 app.include_router(bimbingan_router.router)
+app.include_router(jurnal_router.router)
 app.include_router(siswa_router.router)
 app.include_router(pengaturan_router.router)
 
