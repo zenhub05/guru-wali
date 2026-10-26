@@ -13,6 +13,7 @@ from app.routers import bimbingan as bimbingan_router
 from app.routers import dashboard as dashboard_router
 from app.routers import impor as impor_router
 from app.routers import jurnal as jurnal_router
+from app.routers import laporan as laporan_router
 from app.routers import pengaturan as pengaturan_router
 from app.routers import siswa as siswa_router
 
@@ -44,6 +45,7 @@ app.include_router(jurnal_router.router)
 app.include_router(bank_router.router)
 app.include_router(dashboard_router.router)
 app.include_router(impor_router.router)
+app.include_router(laporan_router.router)
 app.include_router(siswa_router.router)
 app.include_router(pengaturan_router.router)
 
