@@ -68,3 +68,53 @@ class PeriodeIn(BaseModel):
 class PeriodeOut(BaseModel):
     tahun_ajaran: str
     semester: str
+
+
+def _not_blank(value: str, field: str) -> str:
+    value = " ".join(value.split())
+    if not value:
+        raise ValueError(f"{field} wajib diisi")
+    return value
+
+
+# --- siswa ---
+
+
+class SiswaIn(BaseModel):
+    nis: str
+    nama: str
+    kelas: str
+
+    @field_validator("nis", "nama", "kelas")
+    @classmethod
+    def _strip(cls, v: str, info) -> str:
+        return _not_blank(v, info.field_name)
+
+
+class SiswaPatch(BaseModel):
+    nis: str | None = None
+    nama: str | None = None
+    kelas: str | None = None
+    aktif: bool | None = None
+
+    @field_validator("nis", "nama", "kelas")
+    @classmethod
+    def _strip(cls, v: str | None, info) -> str | None:
+        return None if v is None else _not_blank(v, info.field_name)
+
+
+class SiswaOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nis: str
+    nama: str
+    kelas: str
+    aktif: bool
+    jumlah_bimbingan: int = 0
+    status_terakhir: str | None = None
+
+
+class SiswaList(BaseModel):
+    items: list[SiswaOut]
+    total: int
