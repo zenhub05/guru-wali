@@ -1,0 +1,30 @@
+# node
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# env & secrets
+.env
+.env.local
+
+# data & artifacts
+*.sql
+*.pdf
+!docs/**/*.pdf
+pgdata/
+
+# superpowers scratch
+.superpowers/
+
+# os
+.DS_Store
+Thumbs.db
