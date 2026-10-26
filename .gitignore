@@ -28,3 +28,8 @@ pgdata/
 # os
 .DS_Store
 Thumbs.db
+
+# python build artifacts
+*.egg-info/
+build/
+dist/
