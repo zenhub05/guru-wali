@@ -47,11 +47,12 @@ async def session(engine):
         yield s
 
 
-@pytest.fixture
-async def client(engine):
+async def _build_client(engine, password: str):
+    from app.config import settings
     from app.db import get_session
     from app.main import app
 
+    settings.app_password = password
     maker = async_sessionmaker(engine, expire_on_commit=False)
 
     async def _get_session():
@@ -60,6 +61,18 @@ async def client(engine):
 
     app.dependency_overrides[get_session] = _get_session
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as c:
+    return AsyncClient(transport=transport, base_url="http://test")
+
+
+@pytest.fixture
+async def client(engine):
+    c = await _build_client(engine, "rahasia")
+    async with c:
         yield c
-    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+async def client_open(engine):
+    c = await _build_client(engine, "")
+    async with c:
+        yield c

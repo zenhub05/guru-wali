@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.db import get_session
+from app.routers import auth as auth_router
+from app.routers import siswa as siswa_router
 
 app = FastAPI(title="Guru Wali API")
 
@@ -15,6 +17,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.include_router(auth_router.router)
+app.include_router(siswa_router.router)
 
 
 @app.get("/api/health")
