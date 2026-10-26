@@ -118,3 +118,113 @@ class SiswaOut(BaseModel):
 class SiswaList(BaseModel):
     items: list[SiswaOut]
     total: int
+
+
+# --- bimbingan ---
+
+from datetime import date as _date  # noqa: E402
+
+from app.enums import JENIS_VALUES, STATUS_VALUES  # noqa: E402
+
+
+def _check_in(value: str, allowed: list[str], field: str) -> str:
+    if value not in allowed:
+        raise ValueError(f"{field} harus salah satu dari: {', '.join(allowed)}")
+    return value
+
+
+class BimbinganIn(BaseModel):
+    siswa_id: int
+    tanggal: _date
+    jenis: str
+    catatan: str
+    tindak_lanjut: str
+    status: str
+    tahun_ajaran: str | None = None
+    semester: str | None = None
+
+    @field_validator("catatan", "tindak_lanjut")
+    @classmethod
+    def _text(cls, v: str, info) -> str:
+        if not v.strip():
+            raise ValueError(f"{info.field_name} wajib diisi")
+        return v.strip()
+
+    @field_validator("jenis")
+    @classmethod
+    def _jenis(cls, v: str) -> str:
+        return _check_in(v, JENIS_VALUES, "jenis")
+
+    @field_validator("status")
+    @classmethod
+    def _status(cls, v: str) -> str:
+        return _check_in(v, STATUS_VALUES, "status")
+
+    @field_validator("tahun_ajaran")
+    @classmethod
+    def _tahun(cls, v: str | None) -> str | None:
+        return None if v is None else _check_tahun_ajaran(v)
+
+    @field_validator("semester")
+    @classmethod
+    def _semester(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, SEMESTER_VALUES, "semester")
+
+
+class BimbinganPatch(BaseModel):
+    siswa_id: int | None = None
+    tanggal: _date | None = None
+    jenis: str | None = None
+    catatan: str | None = None
+    tindak_lanjut: str | None = None
+    status: str | None = None
+    tahun_ajaran: str | None = None
+    semester: str | None = None
+
+    @field_validator("catatan", "tindak_lanjut")
+    @classmethod
+    def _text(cls, v: str | None, info) -> str | None:
+        if v is None:
+            return None
+        if not v.strip():
+            raise ValueError(f"{info.field_name} wajib diisi")
+        return v.strip()
+
+    @field_validator("jenis")
+    @classmethod
+    def _jenis(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, JENIS_VALUES, "jenis")
+
+    @field_validator("status")
+    @classmethod
+    def _status(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, STATUS_VALUES, "status")
+
+    @field_validator("tahun_ajaran")
+    @classmethod
+    def _tahun(cls, v: str | None) -> str | None:
+        return None if v is None else _check_tahun_ajaran(v)
+
+    @field_validator("semester")
+    @classmethod
+    def _semester(cls, v: str | None) -> str | None:
+        return None if v is None else _check_in(v, SEMESTER_VALUES, "semester")
+
+
+class BimbinganOut(BaseModel):
+    id: int
+    siswa_id: int
+    nama_siswa: str
+    kelas: str
+    tanggal: _date
+    tahun_ajaran: str
+    semester: str
+    jenis: str
+    catatan: str
+    tindak_lanjut: str
+    status: str
+
+
+class BimbinganList(BaseModel):
+    items: list[BimbinganOut]
+    total: int

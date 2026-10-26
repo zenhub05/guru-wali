@@ -85,3 +85,37 @@ async def client_open(engine):
     c = await _build_client(engine, "")
     async with c:
         yield c
+
+
+_nis_counter = iter(range(100000, 999999))
+
+
+async def make_siswa(client, kelas: str = "XI RPL 1", nama: str | None = None) -> int:
+    nis = str(next(_nis_counter))
+    r = await client.post(
+        "/api/siswa", json={"nis": nis, "nama": nama or f"Siswa {nis}", "kelas": kelas}
+    )
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+async def make_bimbingan(
+    client,
+    siswa_id: int,
+    status: str = "Baik",
+    tanggal: str = "2026-10-20",
+    jenis: str = "Pendampingan Akademik",
+    **extra,
+) -> dict:
+    body = {
+        "siswa_id": siswa_id,
+        "tanggal": tanggal,
+        "jenis": jenis,
+        "catatan": "catatan",
+        "tindak_lanjut": "tindak lanjut",
+        "status": status,
+        **extra,
+    }
+    r = await client.post("/api/bimbingan", json=body)
+    assert r.status_code == 201, r.text
+    return r.json()
