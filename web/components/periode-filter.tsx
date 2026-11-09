@@ -23,7 +23,7 @@ export function PeriodeFilter({
 
   useEffect(() => {
     api
-      .get<PeriodeAktif>("/api/pengaturan/periode-aktif")
+      .get<PeriodeAktif>("/api/pengaturan/periode")
       .then((data) => {
         if (!selectedTahun) {
           setSelectedTahun(data.tahun_ajaran);

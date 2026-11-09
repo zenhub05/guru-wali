@@ -83,8 +83,10 @@ export function SekolahForm() {
           <label className="block font-semibold text-slate-700 mb-1">Kepala Sekolah</label>
           <input
             type="text"
-            value={data.kepala_sekolah || ""}
-            onChange={(e) => setData({ ...data, kepala_sekolah: e.target.value })}
+            value={data.nama_kepala_sekolah || data.kepala_sekolah || ""}
+            onChange={(e) =>
+              setData({ ...data, nama_kepala_sekolah: e.target.value, kepala_sekolah: e.target.value })
+            }
             className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none"
           />
         </div>
@@ -114,7 +116,7 @@ export function SekolahForm() {
 }
 
 export function GuruForm() {
-  const [data, setData] = useState<Guru>({ id: 1, nama_guru: "", nip_guru: "" });
+  const [data, setData] = useState<Guru>({ nama: "", nip: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -163,8 +165,8 @@ export function GuruForm() {
         <label className="block font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar Guru Wali</label>
         <input
           type="text"
-          value={data.nama_guru}
-          onChange={(e) => setData({ ...data, nama_guru: e.target.value })}
+          value={data.nama || data.nama_guru || ""}
+          onChange={(e) => setData({ ...data, nama: e.target.value, nama_guru: e.target.value })}
           required
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none"
         />
@@ -174,8 +176,8 @@ export function GuruForm() {
         <label className="block font-semibold text-slate-700 mb-1">NIP Guru</label>
         <input
           type="text"
-          value={data.nip_guru || ""}
-          onChange={(e) => setData({ ...data, nip_guru: e.target.value })}
+          value={data.nip || data.nip_guru || ""}
+          onChange={(e) => setData({ ...data, nip: e.target.value, nip_guru: e.target.value })}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none font-mono"
         />
       </div>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FileText, Download, Eye, FileSpreadsheet, Printer } from "lucide-react";
 import { api } from "@/lib/api";
-import type { Siswa } from "@/lib/types";
+import type { Siswa, PaginatedList } from "@/lib/types";
 import { PeriodeFilter } from "@/components/periode-filter";
 import { SiswaCombobox } from "@/components/siswa-combobox";
 import { laporanHref, type LaporanParams } from "@/lib/laporan.ts";
@@ -22,10 +22,10 @@ export default function LaporanPage() {
 
   useEffect(() => {
     api
-      .get<Siswa[]>("/api/siswa")
-      .then((students) => {
+      .get<PaginatedList<Siswa>>("/api/siswa")
+      .then((res) => {
         const set = new Set<string>();
-        students.forEach((s) => {
+        (res.items || []).forEach((s) => {
           if (s.kelas) set.add(s.kelas);
         });
         const classes = Array.from(set).sort();

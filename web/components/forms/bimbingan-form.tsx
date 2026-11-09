@@ -39,7 +39,7 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
 
   useEffect(() => {
     api
-      .get<PeriodeAktif>("/api/pengaturan/periode-aktif")
+      .get<PeriodeAktif>("/api/pengaturan/periode")
       .then((p) => {
         setTahunAjaran(p.tahun_ajaran);
         setSemester(p.semester);
@@ -81,7 +81,7 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
         tahun_ajaran: tahunAjaran,
         semester,
         jenis,
-        permasalahan: permasalahan.trim(),
+        catatan: permasalahan.trim(),
         tindak_lanjut: tindakLanjut.trim(),
         status,
       });

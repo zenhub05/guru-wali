@@ -150,3 +150,4 @@ Untuk memulihkan data:
 ```bash
 pg_restore -U postgres -d guruwali -c backup_guruwali.dump
 ```
+

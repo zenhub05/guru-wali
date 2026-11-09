@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, Users, ExternalLink, ArrowUpDown } from "lucide-react";
 import { api } from "@/lib/api";
-import type { Siswa } from "@/lib/types";
+import type { Siswa, PaginatedList } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { formatDate } from "@/lib/format";
 
@@ -17,11 +17,11 @@ export default function SiswaPage() {
   const fetchSiswa = () => {
     setLoading(true);
     api
-      .get<Siswa[]>("/api/siswa", {
+      .get<PaginatedList<Siswa>>("/api/siswa", {
         q: search.trim() || undefined,
         kelas: selectedKelas || undefined,
       })
-      .then((data) => setSiswaList(data))
+      .then((data) => setSiswaList(data.items || []))
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   };

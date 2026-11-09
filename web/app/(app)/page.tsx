@@ -11,7 +11,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import type { DashboardStats, Siswa } from "@/lib/types";
+import type { DashboardStats, Siswa, PaginatedList } from "@/lib/types";
 import { StatCard } from "@/components/stat-card";
 import { StatusBarChart } from "@/components/charts/status-bar";
 import { TrenLineChart } from "@/components/charts/tren-line.tsx";
@@ -31,10 +31,10 @@ export default function DashboardPage() {
   // Fetch classes for filter dropdown
   useEffect(() => {
     api
-      .get<Siswa[]>("/api/siswa")
-      .then((students) => {
+      .get<PaginatedList<Siswa>>("/api/siswa")
+      .then((res) => {
         const set = new Set<string>();
-        students.forEach((s) => {
+        (res.items || []).forEach((s) => {
           if (s.kelas) set.add(s.kelas);
         });
         setKelasList(Array.from(set).sort());

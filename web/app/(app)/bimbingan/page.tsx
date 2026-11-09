@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Plus, X, Search, Filter, MessageSquareHeart } from "lucide-react";
 import { api } from "@/lib/api";
-import type { Bimbingan } from "@/lib/types";
+import type { Bimbingan, PaginatedList } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { PeriodeFilter } from "@/components/periode-filter";
 import { BimbinganForm } from "@/components/forms/bimbingan-form.tsx";
@@ -25,13 +25,13 @@ function BimbinganPageContent() {
   const fetchBimbingan = () => {
     setLoading(true);
     api
-      .get<Bimbingan[]>("/api/bimbingan", {
+      .get<PaginatedList<Bimbingan>>("/api/bimbingan", {
         tahun_ajaran: tahunAjaran,
         semester: semester,
         status: statusFilter || undefined,
         siswa_id: siswaIdParam ? parseInt(siswaIdParam, 10) : undefined,
       })
-      .then((data) => setBimbinganList(data))
+      .then((data) => setBimbinganList(data.items || []))
       .catch((err) => console.error("Error loading bimbingan list:", err))
       .finally(() => setLoading(false));
   };
@@ -135,25 +135,21 @@ function BimbinganPageContent() {
                     {formatDate(item.tanggal)}
                   </td>
                   <td className="py-2.5 px-4">
-                    {item.siswa ? (
-                      <div>
-                        <Link
-                          href={`/siswa/${item.siswa.id}`}
-                          className="font-semibold text-slate-900 hover:text-blue-800 hover:underline"
-                        >
-                          {item.siswa.nama}
-                        </Link>
-                        <div className="text-[11px] text-slate-400 font-mono">
-                          {item.siswa.kelas}
-                        </div>
+                    <div>
+                      <Link
+                        href={`/siswa/${item.siswa_id || item.siswa?.id}`}
+                        className="font-semibold text-slate-900 hover:text-blue-800 hover:underline"
+                      >
+                        {item.nama_siswa || item.siswa?.nama || "-"}
+                      </Link>
+                      <div className="text-[11px] text-slate-400 font-mono">
+                        {item.kelas || item.siswa?.kelas || "-"}
                       </div>
-                    ) : (
-                      <span className="text-slate-400">-</span>
-                    )}
+                    </div>
                   </td>
                   <td className="py-2.5 px-4 font-medium text-slate-800">{item.jenis}</td>
                   <td className="py-2.5 px-4 text-slate-600 leading-relaxed max-w-xs break-words">
-                    {item.permasalahan}
+                    {item.catatan || item.permasalahan}
                   </td>
                   <td className="py-2.5 px-4 text-slate-600 leading-relaxed max-w-xs break-words">
                     {item.tindak_lanjut}

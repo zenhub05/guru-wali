@@ -8,23 +8,42 @@ export type JenisBimbingan =
 
 export type StatusBimbingan = "Baik" | "Perlu Perhatian" | "Butuh Bantuan";
 
+export interface PaginatedList<T> {
+  items: T[];
+  total: number;
+}
+
 export interface PeriodeAktif {
   tahun_ajaran: string;
   semester: Semester;
 }
 
 export interface Sekolah {
-  id: number;
+  id?: number;
   nama_sekolah: string;
-  alamat?: string | null;
-  kepala_sekolah?: string | null;
-  nip_kepala_sekolah?: string | null;
+  npsn?: string;
+  alamat?: string;
+  kode_pos?: string;
+  desa?: string;
+  kecamatan?: string;
+  kabupaten?: string;
+  provinsi?: string;
+  email?: string;
+  nama_kepala_sekolah?: string;
+  nip_kepala_sekolah?: string;
+  kepala_sekolah?: string;
 }
 
 export interface Guru {
-  id: number;
-  nama_guru: string;
-  nip_guru?: string | null;
+  id?: number;
+  nama: string;
+  nip?: string;
+  email?: string;
+  hp?: string;
+  jabatan?: string;
+  unit_kerja?: string;
+  nama_guru?: string;
+  nip_guru?: string;
 }
 
 export interface Siswa {
@@ -32,20 +51,24 @@ export interface Siswa {
   nis: string;
   nama: string;
   kelas: string;
-  jenis_kelamin?: string | null;
+  aktif?: boolean;
   status_terakhir?: StatusBimbingan | null;
   tanggal_terakhir?: string | null;
   jumlah_bimbingan?: number;
+  jenis_kelamin?: string | null;
 }
 
 export interface Bimbingan {
   id: number;
   siswa_id: number;
+  nama_siswa?: string;
+  kelas?: string;
   tanggal: string;
   tahun_ajaran: string;
   semester: Semester;
   jenis: JenisBimbingan;
-  permasalahan: string;
+  catatan: string;
+  permasalahan?: string;
   tindak_lanjut: string;
   status: StatusBimbingan;
   siswa?: Siswa;

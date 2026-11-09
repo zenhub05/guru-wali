@@ -142,7 +142,7 @@ export default function SiswaDetailPage() {
                       {item.jenis}
                     </td>
                     <td className="py-2.5 px-4 text-slate-600 leading-relaxed max-w-xs break-words">
-                      {item.permasalahan}
+                      {item.catatan || item.permasalahan}
                     </td>
                     <td className="py-2.5 px-4 text-slate-600 leading-relaxed max-w-xs break-words">
                       {item.tindak_lanjut}

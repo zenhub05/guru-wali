@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 import { api } from "@/lib/api";
-import type { Siswa } from "@/lib/types";
+import type { Siswa, PaginatedList } from "@/lib/types";
 
 interface SiswaComboboxProps {
   value?: number | null;
@@ -19,8 +19,8 @@ export function SiswaCombobox({ value, onChange, className = "" }: SiswaCombobox
 
   useEffect(() => {
     api
-      .get<Siswa[]>("/api/siswa")
-      .then((data) => setSiswaList(data))
+      .get<PaginatedList<Siswa>>("/api/siswa")
+      .then((data) => setSiswaList(data.items || []))
       .catch((err) => console.error("Error fetching siswa for combobox:", err));
   }, []);
 

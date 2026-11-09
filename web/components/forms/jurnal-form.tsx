@@ -39,7 +39,7 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
 
   useEffect(() => {
     api
-      .get<PeriodeAktif>("/api/pengaturan/periode-aktif")
+      .get<PeriodeAktif>("/api/pengaturan/periode")
       .then((p) => {
         setTahunAjaran(p.tahun_ajaran);
         setSemester(p.semester);
