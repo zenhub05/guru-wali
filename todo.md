@@ -30,7 +30,7 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 - [x] Task 14: Halaman Siswa — daftar dan detail
 - [x] Task 15: Halaman Bimbingan — form dan tabel
 - [x] Task 16: Halaman Jurnal
-- [ ] Task 17: Halaman Bank Catatan
+- [x] Task 17: Halaman Bank Catatan
 - [ ] Task 18: Halaman Dashboard
 - [ ] Task 19: Halaman Laporan dan Pengaturan
 
