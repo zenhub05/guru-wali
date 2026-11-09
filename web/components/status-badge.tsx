@@ -1,6 +1,6 @@
 import React from "react";
 import type { StatusBimbingan } from "@/lib/types";
-import { statusColor } from "./status-badge";
+import { statusColor } from "./status-badge.ts";
 
 export { statusColor };
 

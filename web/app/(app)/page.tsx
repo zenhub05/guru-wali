@@ -352,7 +352,18 @@ export default function DashboardPage() {
             </div>
           </div>
         </>
-      ) : null}
+      ) : (
+        <div className="py-16 text-center text-xs font-medium text-slate-500 bg-white rounded-3xl border border-slate-100 shadow-xs space-y-3">
+          <p>Gagal memuat data statistik dari server.</p>
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            className="px-4 py-2 bg-violet-600 text-white font-bold rounded-xl text-xs hover:bg-violet-700 transition-colors cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      )}
     </div>
   );
 }
