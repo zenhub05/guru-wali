@@ -31,7 +31,7 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 - [x] Task 15: Halaman Bimbingan — form dan tabel
 - [x] Task 16: Halaman Jurnal
 - [x] Task 17: Halaman Bank Catatan
-- [ ] Task 18: Halaman Dashboard
+- [x] Task 18: Halaman Dashboard
 - [ ] Task 19: Halaman Laporan dan Pengaturan
 
 ## Fase 4 — Penutup

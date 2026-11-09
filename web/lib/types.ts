@@ -79,13 +79,37 @@ export interface BankCatatan {
   urutan?: number;
 }
 
+export interface TerakhirDibimbing {
+  id: number;
+  nama: string;
+  kelas: string;
+  tanggal: string;
+  status: StatusBimbingan;
+}
+
+export interface PerluPerhatian {
+  id: number;
+  nama: string;
+  kelas: string;
+  status_terakhir: StatusBimbingan;
+  tanggal_terakhir: string;
+}
+
+export interface TrenTitik {
+  bulan: string;
+  jumlah: number;
+}
+
 export interface DashboardStats {
   total_siswa: number;
   total_bimbingan: number;
-  total_jurnal: number;
-  status_counts: Record<StatusBimbingan, number>;
-  jenis_counts: Record<JenisBimbingan, number>;
-  paling_butuh_perhatian: Siswa[];
+  butuh_bantuan: number;
+  belum_dibimbing: number;
+  status_dist: Record<string, number>;
+  jenis_dist: Record<string, number>;
+  tren_bulanan: TrenTitik[];
+  terakhir_dibimbing: TerakhirDibimbing[];
+  perlu_perhatian: PerluPerhatian[];
 }
 
 export interface AuthStatus {
