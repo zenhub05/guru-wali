@@ -30,3 +30,4 @@ export function validateJurnal(input: JurnalInput): string[] {
   }
   return errors;
 }
+

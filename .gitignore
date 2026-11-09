@@ -3,6 +3,8 @@ node_modules/
 .next/
 out/
 npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
 
 # python
 __pycache__/

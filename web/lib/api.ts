@@ -85,6 +85,8 @@ export const api = {
     request<T>("GET", path, { params }),
   post: <T>(path: string, body?: unknown, params?: Record<string, string | number | boolean | undefined | null>) =>
     request<T>("POST", path, { body, params }),
+  put: <T>(path: string, body?: unknown, params?: Record<string, string | number | boolean | undefined | null>) =>
+    request<T>("PUT", path, { body, params }),
   patch: <T>(path: string, body?: unknown, params?: Record<string, string | number | boolean | undefined | null>) =>
     request<T>("PATCH", path, { body, params }),
   del: <T>(path: string, params?: Record<string, string | number | boolean | undefined | null>) =>

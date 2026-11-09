@@ -26,3 +26,4 @@ test("rejects zero duration", () => {
   });
   assert.ok(errs.includes("Durasi minimal 1 menit"));
 });
+

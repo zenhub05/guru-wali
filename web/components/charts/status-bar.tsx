@@ -60,3 +60,4 @@ export function StatusBarChart({ data, belumDibimbing = 0 }: StatusBarProps) {
     </div>
   );
 }
+

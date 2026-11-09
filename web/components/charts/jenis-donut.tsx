@@ -90,3 +90,4 @@ export function JenisDonutChart({ data }: JenisDonutProps) {
     </div>
   );
 }
+

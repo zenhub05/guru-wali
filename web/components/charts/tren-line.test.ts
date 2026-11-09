@@ -13,3 +13,4 @@ test("fills missing months with zero", () => {
     [0, 0, 3]
   );
 });
+

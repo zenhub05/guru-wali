@@ -38,3 +38,4 @@ export function fillMonths(data: MonthCount[], count = 12): MonthCount[] {
     jumlah: dataMap.get(bulan) ?? 0,
   }));
 }
+

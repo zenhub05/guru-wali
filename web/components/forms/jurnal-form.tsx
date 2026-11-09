@@ -299,3 +299,4 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
     </div>
   );
 }
+

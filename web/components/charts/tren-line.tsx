@@ -105,3 +105,4 @@ export function TrenLineChart({ data }: TrenLineProps) {
     </div>
   );
 }
+
