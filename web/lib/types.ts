@@ -54,18 +54,29 @@ export interface Bimbingan {
 export interface Jurnal {
   id: number;
   tanggal: string;
+  waktu: string;
   tahun_ajaran: string;
   semester: Semester;
-  kelas: string;
-  catatan: string;
-  tindak_lanjut?: string | null;
+  siswa_id?: number | null;
+  nama_siswa?: string | null;
+  kelompok?: string | null;
+  fokus: JenisBimbingan;
+  topik: string;
+  tindak_lanjut: string;
+  durasi_menit: number;
+}
+
+export interface JurnalListResponse {
+  items: Jurnal[];
+  total: number;
 }
 
 export interface BankCatatan {
   id: number;
   kategori: string;
-  permasalahan: string;
-  saran_tindak_lanjut: string;
+  topik: string;
+  tindak_lanjut: string;
+  urutan?: number;
 }
 
 export interface DashboardStats {

@@ -51,8 +51,8 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
   }, []);
 
   const handleBankSelect = (item: BankCatatan) => {
-    setPermasalahan(item.permasalahan);
-    setTindakLanjut(item.saran_tindak_lanjut);
+    setPermasalahan(item.topik);
+    setTindakLanjut(item.tindak_lanjut);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

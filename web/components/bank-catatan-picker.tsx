@@ -35,8 +35,8 @@ export function BankCatatanPicker({ isOpen, onClose, onSelect }: BankCatatanPick
     const matchCategory = !selectedKategori || b.kategori === selectedKategori;
     const matchSearch =
       !search ||
-      b.permasalahan.toLowerCase().includes(search.toLowerCase()) ||
-      b.saran_tindak_lanjut.toLowerCase().includes(search.toLowerCase());
+      b.topik.toLowerCase().includes(search.toLowerCase()) ||
+      b.tindak_lanjut.toLowerCase().includes(search.toLowerCase());
     return matchCategory && matchSearch;
   });
 
@@ -107,10 +107,10 @@ export function BankCatatanPicker({ isOpen, onClose, onSelect }: BankCatatanPick
                     </span>
                   </div>
                   <div className="font-medium text-slate-900 leading-snug mb-1.5">
-                    {item.permasalahan}
+                    {item.topik}
                   </div>
                   <div className="text-slate-600 bg-slate-50 p-2 rounded border border-slate-100">
-                    <span className="font-semibold text-slate-700">Saran:</span> {item.saran_tindak_lanjut}
+                    <span className="font-semibold text-slate-700">Tindak Lanjut:</span> {item.tindak_lanjut}
                   </div>
                 </div>
 
