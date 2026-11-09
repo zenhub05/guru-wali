@@ -36,7 +36,7 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 
 ## Fase 4 — Penutup
 
-- [ ] Task 20: Smoke test end-to-end dan README
+- [x] Task 20: Smoke test end-to-end dan README
 
 ## Setelah v1.0
 
