@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Download, Eye, FileSpreadsheet, Printer } from "lucide-react";
+import { FileText, Download, Eye, FileSpreadsheet, Printer, X, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Siswa, PaginatedList } from "@/lib/types";
 import { PeriodeFilter } from "@/components/periode-filter";
 import { SiswaCombobox } from "@/components/siswa-combobox";
 import { laporanHref, type LaporanParams } from "@/lib/laporan.ts";
+import { AppHeader } from "@/components/app-header";
 
 export default function LaporanPage() {
   const [scope, setScope] = useState<"siswa" | "kelas" | "jurnal">("siswa");
@@ -67,14 +68,17 @@ export default function LaporanPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Top Header Bar */}
+      <AppHeader breadcrumb="Cetak Laporan" />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-black tracking-tight text-slate-900">
             Cetak Laporan & Ekspor Data
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs text-slate-400 font-medium mt-0.5">
             Hasilkan lembar rekapitulasi bimbingan resmi (PDF) dan berkas spreadsheet (Excel).
           </p>
         </div>
@@ -82,29 +86,28 @@ export default function LaporanPage() {
         <button
           type="button"
           onClick={handleDownloadExcel}
-          className="inline-flex items-center gap-2 bg-emerald-800 text-white px-4 py-2 rounded-md text-xs font-semibold hover:bg-emerald-900 transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
         >
           <FileSpreadsheet className="w-4 h-4" />
           <span>Ekspor Semua ke Excel (.xlsx)</span>
         </button>
       </div>
 
-      {/* Configuration Box */}
-      <div className="bg-white rounded-lg border border-slate-200 p-6 shadow-xs space-y-5">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-slate-100">
-          Parameter Dokumen Laporan
-        </h2>
+      {/* Configuration Card */}
+      <div className="bg-white rounded-3xl border border-slate-100 p-8 shadow-xs space-y-6">
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 pb-2 border-b border-slate-100">
+            Pilih Format Dokumen Laporan
+          </h2>
+        </div>
 
         {/* Scope Selector */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-2">
-            Jenis Dokumen Laporan
-          </label>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-4">
             {[
-              { id: "siswa", label: "Laporan Individu Siswa", desc: "Rekap riwayat bimbingan satu siswa" },
-              { id: "kelas", label: "Rekapitulasi Kelas", desc: "Rekap status bimbingan seluruh siswa kelas" },
-              { id: "jurnal", label: "Jurnal Kegiatan Guru Wali", desc: "Buku harian pelaksanaan kegiatan" },
+              { id: "siswa", label: "Laporan Individu Siswa", desc: "Rekap riwayat konseling bimbingan per siswa" },
+              { id: "kelas", label: "Rekapitulasi Kelas", desc: "Daftar status perkembangan seluruh siswa satu kelas" },
+              { id: "jurnal", label: "Jurnal Kegiatan Guru Wali", desc: "Buku harian log operasional kegiatan pendampingan" },
             ].map((item) => (
               <label
                 key={item.id}
@@ -112,33 +115,35 @@ export default function LaporanPage() {
                   setScope(item.id as "siswa" | "kelas" | "jurnal");
                   setPreviewUrl(null);
                 }}
-                className={`cursor-pointer border rounded-lg p-3.5 flex flex-col justify-between transition-all ${
+                className={`cursor-pointer rounded-2xl p-4 flex flex-col justify-between transition-all border ${
                   scope === item.id
-                    ? "border-blue-800 bg-blue-50/20 ring-1 ring-blue-800"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
+                    ? "border-violet-600 bg-violet-50/40 shadow-xs"
+                    : "border-slate-100 hover:border-slate-200 bg-slate-50/40 hover:bg-white"
                 }`}
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-slate-900">{item.label}</span>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className={`text-xs font-bold ${scope === item.id ? "text-violet-950" : "text-slate-800"}`}>
+                    {item.label}
+                  </span>
                   <input
                     type="radio"
                     name="scope"
                     checked={scope === item.id}
                     onChange={() => {}}
-                    className="text-blue-800 focus:ring-blue-800"
+                    className="accent-violet-600"
                   />
                 </div>
-                <span className="text-[11px] text-slate-500">{item.desc}</span>
+                <span className="text-[11px] text-slate-400 font-medium leading-relaxed">{item.desc}</span>
               </label>
             ))}
           </div>
         </div>
 
         {/* Dynamic Filters depending on Scope */}
-        <div className="grid grid-cols-3 gap-4 pt-2">
+        <div className="grid grid-cols-3 gap-5 pt-2">
           {scope === "siswa" && (
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 Pilih Siswa <span className="text-rose-500">*</span>
               </label>
               <SiswaCombobox
@@ -153,7 +158,7 @@ export default function LaporanPage() {
 
           {scope === "kelas" && (
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 Pilih Kelas <span className="text-rose-500">*</span>
               </label>
               <select
@@ -162,7 +167,7 @@ export default function LaporanPage() {
                   setKelas(e.target.value);
                   setPreviewUrl(null);
                 }}
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+                className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs cursor-pointer"
               >
                 {kelasList.map((k) => (
                   <option key={k} value={k}>
@@ -174,7 +179,7 @@ export default function LaporanPage() {
           )}
 
           <div className="col-span-1">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Tahun Ajaran & Semester
             </label>
             <PeriodeFilter
@@ -186,42 +191,40 @@ export default function LaporanPage() {
             />
           </div>
 
-          <div className="col-span-1 flex items-center gap-2">
-            <div className="flex-1">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Rentang Tanggal (Opsional)
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="date"
-                  value={dari}
-                  onChange={(e) => {
-                    setDari(e.target.value);
-                    setPreviewUrl(null);
-                  }}
-                  className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 focus:border-blue-800 focus:outline-none"
-                />
-                <span className="text-xs text-slate-400">s/d</span>
-                <input
-                  type="date"
-                  value={sampai}
-                  onChange={(e) => {
-                    setSampai(e.target.value);
-                    setPreviewUrl(null);
-                  }}
-                  className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 focus:border-blue-800 focus:outline-none"
-                />
-              </div>
+          <div className="col-span-1">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Rentang Tanggal (Opsional)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                value={dari}
+                onChange={(e) => {
+                  setDari(e.target.value);
+                  setPreviewUrl(null);
+                }}
+                className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs"
+              />
+              <span className="text-xs text-slate-400 font-medium">s/d</span>
+              <input
+                type="date"
+                value={sampai}
+                onChange={(e) => {
+                  setSampai(e.target.value);
+                  setPreviewUrl(null);
+                }}
+                className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3 py-2 text-xs text-slate-800 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs"
+              />
             </div>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-5 border-t border-slate-100">
           <button
             type="button"
             onClick={handlePreview}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 text-slate-800 border border-slate-300 rounded-md text-xs font-semibold hover:bg-slate-200 transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl text-xs font-bold transition-colors cursor-pointer"
           >
             <Eye className="w-4 h-4 text-slate-600" />
             <span>Pratinjau PDF</span>
@@ -231,7 +234,7 @@ export default function LaporanPage() {
             href={currentHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-800 text-white rounded-md text-xs font-semibold hover:bg-blue-900 transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Buka / Cetak PDF</span>
@@ -239,21 +242,22 @@ export default function LaporanPage() {
         </div>
       </div>
 
-      {/* PDF Preview Iframe */}
+      {/* PDF Preview Iframe Card */}
       {previewUrl && (
-        <div className="bg-white rounded-lg border border-slate-200 shadow-md p-4 space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-            <span className="text-xs font-bold text-slate-700">Pratinjau Dokumen PDF</span>
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-xl p-6 space-y-4 animate-in fade-in duration-200">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <span className="text-xs font-bold text-slate-800">Pratinjau Dokumen PDF Resmi</span>
             <button
               onClick={() => setPreviewUrl(null)}
-              className="text-xs text-slate-400 hover:text-slate-600"
+              className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 px-2 py-1 rounded-lg hover:bg-slate-50 cursor-pointer"
             >
-              Tutup Pratinjau
+              <X className="w-3.5 h-3.5" />
+              <span>Tutup Pratinjau</span>
             </button>
           </div>
           <iframe
             src={previewUrl}
-            className="w-full h-[650px] border border-slate-200 rounded-md"
+            className="w-full h-[680px] border border-slate-100 rounded-2xl bg-slate-50"
             title="Pratinjau Laporan"
           />
         </div>

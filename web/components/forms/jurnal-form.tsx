@@ -57,7 +57,6 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     const currentSiswaId = mode === "siswa" ? siswaId : null;
     const currentKelompok = mode === "kelompok" ? kelompok : null;
 
@@ -107,21 +106,24 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
   };
 
   return (
-    <div className="w-full max-w-[720px] bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-        <h2 className="text-base font-bold text-slate-900">Form Jurnal Kegiatan Guru Wali</h2>
+    <div className="w-full max-w-2xl bg-white border border-slate-100 rounded-3xl p-8 shadow-xl">
+      <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
+        <div>
+          <h2 className="text-base font-black text-slate-900 tracking-tight">Form Jurnal Guru Wali</h2>
+          <p className="text-xs text-slate-400 font-medium">Catat kegiatan harian pendampingan kelompok atau siswa.</p>
+        </div>
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-800 border border-blue-200 rounded text-xs font-semibold hover:bg-blue-100 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-violet-50 text-violet-700 rounded-2xl text-xs font-bold hover:bg-violet-100 transition-colors shadow-xs cursor-pointer"
         >
           <BookOpen className="w-3.5 h-3.5" />
-          <span>Ambil dari Bank Catatan</span>
+          <span>Pilih dari Bank Catatan</span>
         </button>
       </div>
 
       {errors.length > 0 && (
-        <div className="mb-5 rounded-md bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 space-y-1">
+        <div className="mb-6 rounded-2xl bg-rose-50 border border-rose-100 p-4 text-xs text-rose-700 space-y-1">
           {errors.map((err, i) => (
             <div key={i} className="flex items-center gap-2">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -132,32 +134,34 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-        {/* Subjek Sasaran Toggle */}
+        {/* Subjek Sasaran Mode */}
         <div>
-          <label className="block font-semibold text-slate-700 mb-1.5">
+          <label className="block font-bold text-slate-700 mb-2">
             Sasaran Kegiatan <span className="text-rose-500">*</span>
           </label>
-          <div className="flex items-center gap-4 mb-2">
-            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-              <input
-                type="radio"
-                name="mode"
-                checked={mode === "kelompok"}
-                onChange={() => setMode("kelompok")}
-                className="text-blue-800 focus:ring-blue-800"
-              />
-              <span>Kelas / Kelompok</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-              <input
-                type="radio"
-                name="mode"
-                checked={mode === "siswa"}
-                onChange={() => setMode("siswa")}
-                className="text-blue-800 focus:ring-blue-800"
-              />
-              <span>Individu Siswa</span>
-            </label>
+          <div className="flex items-center gap-2 mb-3">
+            <button
+              type="button"
+              onClick={() => setMode("kelompok")}
+              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                mode === "kelompok"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Kelas / Kelompok
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("siswa")}
+              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
+                mode === "siswa"
+                  ? "bg-slate-900 text-white shadow-xs"
+                  : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Individu Siswa
+            </button>
           </div>
 
           {mode === "kelompok" ? (
@@ -166,7 +170,7 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
               value={kelompok}
               onChange={(e) => setKelompok(e.target.value)}
               placeholder="Contoh: XI RPL 1 atau Kelompok Praktik A"
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs transition-all"
               required
             />
           ) : (
@@ -180,33 +184,33 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
         {/* Tanggal, Waktu, Durasi */}
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 mb-1.5">
               Tanggal <span className="text-rose-500">*</span>
             </label>
             <input
               type="date"
               value={tanggal}
               onChange={(e) => setTanggal(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 mb-1.5">
               Waktu Mulai <span className="text-rose-500">*</span>
             </label>
             <input
               type="time"
               value={waktu}
               onChange={(e) => setWaktu(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs transition-all"
               required
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 mb-1.5">
               Durasi (Menit) <span className="text-rose-500">*</span>
             </label>
             <input
@@ -215,7 +219,7 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
               max={600}
               value={durasiMenit}
               onChange={(e) => setDurasiMenit(parseInt(e.target.value, 10) || 0)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800 font-mono"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 font-mono shadow-xs transition-all"
               required
             />
           </div>
@@ -223,13 +227,13 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
 
         {/* Fokus Pendampingan */}
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">
+          <label className="block font-bold text-slate-700 mb-1.5">
             Fokus Kegiatan <span className="text-rose-500">*</span>
           </label>
           <select
             value={fokus}
             onChange={(e) => setFokus(e.target.value as JenisBimbingan)}
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+            className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs transition-all cursor-pointer font-medium"
           >
             {FOKUS_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -241,7 +245,7 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
 
         {/* Topik / Kegiatan */}
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">
+          <label className="block font-bold text-slate-700 mb-1.5">
             Topik / Uraian Kegiatan <span className="text-rose-500">*</span>
           </label>
           <textarea
@@ -249,14 +253,14 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
             onChange={(e) => setTopik(e.target.value)}
             rows={3}
             placeholder="Uraian kegiatan atau pengamatan guru wali..."
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+            className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs transition-all leading-relaxed"
             required
           />
         </div>
 
         {/* Tindak Lanjut */}
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">
+          <label className="block font-bold text-slate-700 mb-1.5">
             Tindak Lanjut / Hasil Kegiatan <span className="text-rose-500">*</span>
           </label>
           <textarea
@@ -264,18 +268,18 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
             onChange={(e) => setTindakLanjut(e.target.value)}
             rows={2}
             placeholder="Tindak lanjut atau rekomendasi berikutnya..."
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+            className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs transition-all leading-relaxed"
             required
           />
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-5 border-t border-slate-100">
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 font-semibold transition-colors"
+              className="px-5 py-2.5 border border-slate-200 rounded-2xl text-slate-600 hover:bg-slate-50 font-bold transition-colors cursor-pointer"
             >
               Batal
             </button>
@@ -283,7 +287,7 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 bg-blue-800 text-white px-5 py-2 rounded-md font-semibold hover:bg-blue-900 disabled:opacity-50 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-6 py-2.5 rounded-2xl font-bold disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
           >
             <Check className="w-4 h-4" />
             <span>{submitting ? "Menyimpan..." : "Simpan Jurnal"}</span>
@@ -299,4 +303,3 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
     </div>
   );
 }
-

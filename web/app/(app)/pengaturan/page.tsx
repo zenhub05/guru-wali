@@ -8,6 +8,7 @@ import {
   PeriodeAktifForm,
   ImportExcelForm,
 } from "@/components/forms/pengaturan-forms";
+import { AppHeader } from "@/components/app-header";
 
 export default function PengaturanPage() {
   const [activeTab, setActiveTab] = useState<"sekolah" | "guru" | "periode" | "impor">("sekolah");
@@ -20,18 +21,21 @@ export default function PengaturanPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Top Header Bar */}
+      <AppHeader breadcrumb="Pengaturan Sistem" />
+
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Pengaturan Sistem</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Konfigurasi identitas sekolah, profil guru wali, semester aktif, dan impor data awal.
+        <h1 className="text-xl font-black tracking-tight text-slate-900">Pengaturan Sistem</h1>
+        <p className="text-xs text-slate-400 font-medium mt-0.5">
+          Konfigurasi identitas satuan pendidikan, profil guru wali, semester berjalan, dan impor data awal.
         </p>
       </div>
 
       <div className="grid grid-cols-4 gap-6 items-start">
         {/* Tab Navigation */}
-        <div className="col-span-1 bg-white border border-slate-200 rounded-lg p-2 shadow-xs space-y-1">
+        <div className="col-span-1 bg-white border border-slate-100 rounded-3xl p-3 shadow-xs space-y-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -40,10 +44,10 @@ export default function PengaturanPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold text-left transition-colors ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all cursor-pointer ${
                   isActive
-                    ? "bg-blue-800 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-violet-600 text-white shadow-xs"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -54,39 +58,51 @@ export default function PengaturanPage() {
         </div>
 
         {/* Tab Content Panel */}
-        <div className="col-span-3 bg-white border border-slate-200 rounded-lg p-6 shadow-xs">
+        <div className="col-span-3 bg-white border border-slate-100 rounded-3xl p-8 shadow-xs">
           {activeTab === "sekolah" && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
-                Profil Satuan Pendidikan
-              </h2>
+            <div className="space-y-5">
+              <div className="pb-3 border-b border-slate-100">
+                <h2 className="text-sm font-black text-slate-900 tracking-tight">
+                  Profil Satuan Pendidikan
+                </h2>
+                <p className="text-xs text-slate-400 font-medium">Informasi resmi sekolah untuk lembar kop laporan.</p>
+              </div>
               <SekolahForm />
             </div>
           )}
 
           {activeTab === "guru" && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
-                Data Guru Wali Kelas
-              </h2>
+            <div className="space-y-5">
+              <div className="pb-3 border-b border-slate-100">
+                <h2 className="text-sm font-black text-slate-900 tracking-tight">
+                  Data Guru Wali Kelas
+                </h2>
+                <p className="text-xs text-slate-400 font-medium">Identitas guru pembimbing yang bertanda tangan pada laporan.</p>
+              </div>
               <GuruForm />
             </div>
           )}
 
           {activeTab === "periode" && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
-                Tahun Ajaran & Semester Berjalan
-              </h2>
+            <div className="space-y-5">
+              <div className="pb-3 border-b border-slate-100">
+                <h2 className="text-sm font-black text-slate-900 tracking-tight">
+                  Tahun Ajaran & Semester Berjalan
+                </h2>
+                <p className="text-xs text-slate-400 font-medium">Periode aktif default yang otomatis digunakan pada setiap pencatatan.</p>
+              </div>
               <PeriodeAktifForm />
             </div>
           )}
 
           {activeTab === "impor" && (
-            <div className="space-y-4">
-              <h2 className="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100">
-                Impor Data Siswa & Sekolah dari Berkas Excel
-              </h2>
+            <div className="space-y-5">
+              <div className="pb-3 border-b border-slate-100">
+                <h2 className="text-sm font-black text-slate-900 tracking-tight">
+                  Impor Data Siswa & Sekolah dari Berkas Excel
+                </h2>
+                <p className="text-xs text-slate-400 font-medium">Sinkronisasi data master dari spreadsheet Salinan Apk GURU WALI JOGSA.</p>
+              </div>
               <ImportExcelForm />
             </div>
           )}
@@ -95,4 +111,3 @@ export default function PengaturanPage() {
     </div>
   );
 }
-

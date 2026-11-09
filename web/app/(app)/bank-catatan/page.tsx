@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Edit2, Trash2, Copy, Check, Library } from "lucide-react";
+import { Plus, Edit2, Trash2, Copy, Check, Library, Sparkles, BookOpen } from "lucide-react";
 import { api } from "@/lib/api";
 import type { BankCatatan } from "@/lib/types";
 import { groupByKategori, KATEGORI_ORDER } from "@/components/forms/bank-form.ts";
 import { BankFormModal } from "@/components/forms/bank-form.tsx";
+import { AppHeader } from "@/components/app-header";
 
 export default function BankCatatanPage() {
   const [bankList, setBankList] = useState<BankCatatan[]>([]);
@@ -47,13 +48,16 @@ export default function BankCatatanPage() {
   const grouped = groupByKategori(bankList);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Top Header Bar */}
+      <AppHeader breadcrumb="Bank Catatan" />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Bank Catatan Bimbingan</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Pustaka referensi permasalahan dan rekomendasi tindak lanjut wali kelas.
+          <h1 className="text-xl font-black tracking-tight text-slate-900">Bank Catatan Bimbingan</h1>
+          <p className="text-xs text-slate-400 font-medium mt-0.5">
+            Pustaka referensi standar permasalahan dan rekomendasi tindak lanjut wali kelas.
           </p>
         </div>
 
@@ -63,7 +67,7 @@ export default function BankCatatanPage() {
             setEditingItem(null);
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 bg-blue-800 text-white px-4 py-2 rounded-md text-xs font-semibold hover:bg-blue-900 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Template Baru</span>
@@ -72,85 +76,85 @@ export default function BankCatatanPage() {
 
       {/* 4 Columns View */}
       {loading ? (
-        <div className="py-16 text-center text-xs text-slate-400 bg-white rounded-lg border border-slate-200">
-          Memuat bank catatan...
+        <div className="py-24 text-center text-xs font-semibold text-slate-400 bg-white rounded-3xl border border-slate-100 shadow-xs">
+          Memuat pustaka bank catatan...
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-4 items-start">
+        <div className="grid grid-cols-4 gap-5 items-start">
           {KATEGORI_ORDER.map((kat) => {
             const items = grouped[kat] || [];
             return (
               <div
                 key={kat}
-                className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden flex flex-col"
+                className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden flex flex-col"
               >
                 {/* Column Header */}
-                <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                  <h2 className="text-xs font-bold text-slate-800 leading-tight">{kat}</h2>
-                  <span className="text-[11px] font-mono text-slate-500 bg-slate-200/70 px-2 py-0.5 rounded-full font-semibold">
+                <div className="p-4 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between">
+                  <h2 className="text-xs font-bold text-slate-900 leading-tight">{kat}</h2>
+                  <span className="text-[10px] font-mono text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full font-bold">
                     {items.length}
                   </span>
                 </div>
 
                 {/* Items */}
-                <div className="p-3 space-y-3 max-h-[75vh] overflow-y-auto">
+                <div className="p-3.5 space-y-3 max-h-[75vh] overflow-y-auto">
                   {items.length === 0 ? (
-                    <div className="py-6 text-center text-[11px] text-slate-400">
+                    <div className="py-10 text-center text-xs text-slate-400 font-medium">
                       Belum ada catatan
                     </div>
                   ) : (
                     items.map((item) => (
                       <div
                         key={item.id}
-                        className="p-3 rounded-md border border-slate-200 hover:border-slate-300 bg-slate-50/50 hover:bg-white text-xs transition-all space-y-2 group"
+                        className="p-3.5 rounded-2xl border border-slate-100 hover:border-violet-200 bg-slate-50/40 hover:bg-white text-xs transition-all space-y-2.5 group shadow-2xs"
                       >
                         <div>
-                          <div className="font-semibold text-slate-900 leading-snug">
+                          <div className="font-bold text-slate-900 leading-snug">
                             {item.topik}
                           </div>
-                          <div className="text-slate-600 mt-1 leading-relaxed text-[11px] bg-white p-2 rounded border border-slate-100">
-                            <span className="font-semibold text-slate-700">Tindak Lanjut:</span>{" "}
+                          <div className="text-slate-600 mt-1.5 leading-relaxed text-[11px] bg-white p-2.5 rounded-xl border border-slate-100">
+                            <span className="font-bold text-slate-700">Tindak Lanjut:</span>{" "}
                             {item.tindak_lanjut}
                           </div>
                         </div>
 
                         {/* Inline Actions */}
-                        <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100/70">
                           <button
                             type="button"
                             onClick={() => handleCopy(item)}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-blue-800 transition-colors"
+                            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-violet-600 hover:text-violet-800 transition-colors cursor-pointer"
                           >
                             {copiedId === item.id ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-600" />
-                                <span className="text-emerald-600">Disalin</span>
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                <span className="text-emerald-600">Disalin!</span>
                               </>
                             ) : (
                               <>
-                                <Copy className="w-3 h-3" />
+                                <Copy className="w-3.5 h-3.5" />
                                 <span>Salin</span>
                               </>
                             )}
                           </button>
 
-                          <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100">
+                          <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
                             <button
                               type="button"
                               onClick={() => {
                                 setEditingItem(item);
                                 setModalOpen(true);
                               }}
-                              className="p-1 text-slate-400 hover:text-blue-800 rounded transition-colors"
-                              title="Edit"
+                              className="p-1.5 text-slate-400 hover:text-violet-700 hover:bg-violet-50 rounded-xl transition-colors cursor-pointer"
+                              title="Edit Template"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDelete(item.id)}
-                              className="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors"
-                              title="Hapus"
+                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                              title="Hapus Template"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -175,4 +179,3 @@ export default function BankCatatanPage() {
     </div>
   );
 }
-

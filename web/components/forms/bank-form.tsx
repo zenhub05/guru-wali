@@ -69,35 +69,35 @@ export function BankFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-      <div className="w-full max-w-lg bg-white rounded-lg border border-slate-200 shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+      <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-100 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <h3 className="font-bold text-slate-900 text-sm">
             {isEdit ? "Edit Template Catatan" : "Tambah Template Catatan Baru"}
           </h3>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition-colors"
+            className="text-slate-400 hover:text-slate-600 transition-colors p-1.5 rounded-full hover:bg-slate-100"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <div className="m-4 flex items-center gap-2 rounded-md bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700">
+          <div className="m-5 flex items-center gap-2 rounded-2xl bg-rose-50 border border-rose-100 p-3.5 text-xs text-rose-700">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 mb-1.5">
               Kategori Pendampingan <span className="text-rose-500">*</span>
             </label>
             <select
               value={kategori}
               onChange={(e) => setKategori(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs cursor-pointer font-medium"
             >
               {KATEGORI_ORDER.map((kat) => (
                 <option key={kat} value={kat}>
@@ -108,7 +108,7 @@ export function BankFormModal({
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 mb-1.5">
               Topik / Permasalahan <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -116,13 +116,13 @@ export function BankFormModal({
               onChange={(e) => setTopik(e.target.value)}
               rows={3}
               placeholder="Contoh: Kesulitan memahami materi produktif..."
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs leading-relaxed"
               required
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 mb-1.5">
               Saran Tindak Lanjut <span className="text-rose-500">*</span>
             </label>
             <textarea
@@ -130,26 +130,26 @@ export function BankFormModal({
               onChange={(e) => setTindakLanjut(e.target.value)}
               rows={3}
               placeholder="Contoh: Pendampingan tutor sebaya dan latihan mandiri..."
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="w-full rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 text-slate-900 focus:bg-white focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 shadow-xs leading-relaxed"
               required
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 font-semibold"
+              className="px-5 py-2.5 border border-slate-200 rounded-2xl text-slate-600 hover:bg-slate-50 font-bold transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-800 text-white rounded-md font-semibold hover:bg-blue-900 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl font-bold disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
-              <span>{submitting ? "Menyimpan..." : "Simpan"}</span>
+              <span>{submitting ? "Menyimpan..." : "Simpan Template"}</span>
             </button>
           </div>
         </form>
@@ -157,4 +157,3 @@ export function BankFormModal({
     </div>
   );
 }
-
