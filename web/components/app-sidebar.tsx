@@ -34,23 +34,23 @@ export function AppSidebar() {
 
   useGSAP(() => {
     const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
-    tl.from(".sidebar-brand", {
-      scale: 0.85,
-      opacity: 0,
-      duration: 0.45,
-      ease: "back.out(1.5)",
-    })
-      .from(".sidebar-nav-item", {
-        opacity: 0,
-        x: -12,
-        stagger: 0.04,
-        duration: 0.35,
-      }, "-=0.2")
-      .from(".sidebar-footer", {
-        opacity: 0,
-        y: 8,
-        duration: 0.3,
-      }, "-=0.15");
+    tl.fromTo(
+      ".sidebar-brand",
+      { scale: 0.9, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.5)", clearProps: "all" }
+    )
+      .fromTo(
+        ".sidebar-nav-item",
+        { opacity: 0, x: -12 },
+        { opacity: 1, x: 0, stagger: 0.03, duration: 0.25, clearProps: "all" },
+        "-=0.15"
+      )
+      .fromTo(
+        ".sidebar-footer",
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.25, clearProps: "all" },
+        "-=0.1"
+      );
   }, { scope: sidebarRef });
 
   const handleLogout = async () => {
@@ -91,7 +91,7 @@ export function AppSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`sidebar-nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all relative group cursor-pointer ${
+              className={`sidebar-nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-colors relative group cursor-pointer ${
                 isActive
                   ? "bg-violet-50 text-violet-700 shadow-xs"
                   : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"

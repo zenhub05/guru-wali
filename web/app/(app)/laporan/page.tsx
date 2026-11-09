@@ -26,14 +26,18 @@ export default function LaporanPage() {
   useGSAP(
     () => {
       if (!laporanRef.current) return;
-      gsap.from(".laporan-scope-card", {
-        opacity: 0,
-        y: 12,
-        stagger: 0.06,
-        duration: 0.4,
-        ease: "power2.out",
-        clearProps: "all",
-      });
+      gsap.fromTo(
+        ".laporan-scope-card",
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.05,
+          duration: 0.35,
+          ease: "power2.out",
+          clearProps: "all",
+        }
+      );
     },
     { scope: laporanRef }
   );

@@ -20,14 +20,18 @@ export default function SiswaPage() {
   useGSAP(
     () => {
       if (!siswaList.length || !tableRef.current) return;
-      gsap.from(".siswa-row-item", {
-        opacity: 0,
-        y: 8,
-        stagger: 0.02,
-        duration: 0.35,
-        ease: "power2.out",
-        clearProps: "all",
-      });
+      gsap.fromTo(
+        ".siswa-row-item",
+        { opacity: 0, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.02,
+          duration: 0.3,
+          ease: "power2.out",
+          clearProps: "all",
+        }
+      );
     },
     { dependencies: [siswaList], scope: tableRef }
   );

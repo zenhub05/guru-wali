@@ -74,11 +74,35 @@ export default function DashboardPage() {
     () => {
       if (!stats || !dashboardRef.current) return;
       const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
-      tl.from(".gsap-header-row", { opacity: 0, y: -8, duration: 0.35 })
-        .from(".gsap-chart-tren", { opacity: 0, y: 16, duration: 0.4 }, "-=0.15")
-        .from(".gsap-stat-card", { opacity: 0, y: 16, scale: 0.96, stagger: 0.05, duration: 0.35 }, "-=0.25")
-        .from(".gsap-donut-card", { opacity: 0, y: 18, stagger: 0.08, duration: 0.4 }, "-=0.2")
-        .from(".gsap-summary-table", { opacity: 0, y: 18, stagger: 0.08, duration: 0.4 }, "-=0.25");
+      tl.fromTo(
+        ".gsap-header-row",
+        { opacity: 0, y: -8 },
+        { opacity: 1, y: 0, duration: 0.3, clearProps: "all" }
+      )
+        .fromTo(
+          ".gsap-chart-tren",
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.35, clearProps: "all" },
+          "-=0.15"
+        )
+        .fromTo(
+          ".gsap-stat-card",
+          { opacity: 0, y: 12, scale: 0.98 },
+          { opacity: 1, y: 0, scale: 1, stagger: 0.04, duration: 0.3, clearProps: "all" },
+          "-=0.2"
+        )
+        .fromTo(
+          ".gsap-donut-card",
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, stagger: 0.06, duration: 0.35, clearProps: "all" },
+          "-=0.15"
+        )
+        .fromTo(
+          ".gsap-summary-table",
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, stagger: 0.06, duration: 0.35, clearProps: "all" },
+          "-=0.2"
+        );
     },
     { dependencies: [stats], scope: dashboardRef }
   );

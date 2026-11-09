@@ -28,14 +28,18 @@ function BimbinganPageContent() {
   useGSAP(
     () => {
       if (!bimbinganList.length || !tableRef.current) return;
-      gsap.from(".bimbingan-row-item", {
-        opacity: 0,
-        y: 8,
-        stagger: 0.02,
-        duration: 0.35,
-        ease: "power2.out",
-        clearProps: "all",
-      });
+      gsap.fromTo(
+        ".bimbingan-row-item",
+        { opacity: 0, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.02,
+          duration: 0.3,
+          ease: "power2.out",
+          clearProps: "all",
+        }
+      );
     },
     { dependencies: [bimbinganList], scope: tableRef }
   );

@@ -20,14 +20,18 @@ export default function BankCatatanPage() {
   useGSAP(
     () => {
       if (loading || !containerRef.current) return;
-      gsap.from(".bank-column-item", {
-        opacity: 0,
-        y: 18,
-        stagger: 0.08,
-        duration: 0.45,
-        ease: "power2.out",
-        clearProps: "all",
-      });
+      gsap.fromTo(
+        ".bank-column-item",
+        { opacity: 0, y: 16 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.06,
+          duration: 0.35,
+          ease: "power2.out",
+          clearProps: "all",
+        }
+      );
     },
     { dependencies: [loading], scope: containerRef }
   );

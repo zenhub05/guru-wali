@@ -23,22 +23,24 @@ export default function SiswaDetailPage() {
   useGSAP(
     () => {
       if (!siswa || !detailRef.current) return;
-      gsap.from(".siswa-hero-card", {
-        opacity: 0,
-        y: 12,
-        duration: 0.4,
-        ease: "power2.out",
-        clearProps: "all",
-      });
+      gsap.fromTo(
+        ".siswa-hero-card",
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", clearProps: "all" }
+      );
       if (bimbinganList.length > 0) {
-        gsap.from(".bimbingan-detail-row", {
-          opacity: 0,
-          y: 8,
-          stagger: 0.03,
-          duration: 0.3,
-          ease: "power2.out",
-          clearProps: "all",
-        });
+        gsap.fromTo(
+          ".bimbingan-detail-row",
+          { opacity: 0, y: 8 },
+          {
+            opacity: 1,
+            y: 0,
+            stagger: 0.02,
+            duration: 0.3,
+            ease: "power2.out",
+            clearProps: "all",
+          }
+        );
       }
     },
     { scope: detailRef, dependencies: [siswa, bimbinganList] }
