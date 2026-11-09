@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense, useRef } from "react";
 import { Plus, X, BookOpen, Calendar, Clock, Users, ArrowUpDown } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Jurnal, JurnalListResponse } from "@/lib/types";
@@ -8,6 +8,7 @@ import { PeriodeFilter } from "@/components/periode-filter";
 import { JurnalForm } from "@/components/forms/jurnal-form.tsx";
 import { AppHeader } from "@/components/app-header";
 import { formatDate } from "@/lib/format";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 function JurnalPageContent() {
   const [jurnalList, setJurnalList] = useState<Jurnal[]>([]);
@@ -16,6 +17,22 @@ function JurnalPageContent() {
   const [tahunAjaran, setTahunAjaran] = useState<string | undefined>(undefined);
   const [semester, setSemester] = useState<string | undefined>(undefined);
   const [bulan, setBulan] = useState<number | undefined>(undefined);
+  const tableRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!jurnalList.length || !tableRef.current) return;
+      gsap.from(".jurnal-row-item", {
+        opacity: 0,
+        y: 8,
+        stagger: 0.02,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "all",
+      });
+    },
+    { dependencies: [jurnalList], scope: tableRef }
+  );
 
   const fetchJurnal = () => {
     setLoading(true);
@@ -116,7 +133,7 @@ function JurnalPageContent() {
       </div>
 
       {/* Modern Table Container */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
+      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -144,7 +161,7 @@ function JurnalPageContent() {
               </tr>
             ) : (
               jurnalList.map((item, idx) => (
-                <tr key={item.id} className="hover:bg-slate-50/70 transition-colors h-14 text-slate-700">
+                <tr key={item.id} className="jurnal-row-item hover:bg-slate-50/70 transition-colors h-14 text-slate-700">
                   <td className="py-2.5 px-3 text-center text-slate-400 font-medium">{idx + 1}</td>
                   <td className="py-2.5 px-3">
                     <div className="font-semibold text-slate-900">{formatDate(item.tanggal)}</div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Plus, Calendar, Clock, User, Award, BookOpen, MessageSquareHeart } from "lucide-react";
@@ -9,6 +9,7 @@ import type { Siswa, Bimbingan } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { AppHeader } from "@/components/app-header";
 import { formatDate } from "@/lib/format";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function SiswaDetailPage() {
   const params = useParams();
@@ -17,6 +18,31 @@ export default function SiswaDetailPage() {
   const [siswa, setSiswa] = useState<Siswa | null>(null);
   const [bimbinganList, setBimbinganList] = useState<Bimbingan[]>([]);
   const [loading, setLoading] = useState(true);
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!siswa || !detailRef.current) return;
+      gsap.from(".siswa-hero-card", {
+        opacity: 0,
+        y: 12,
+        duration: 0.4,
+        ease: "power2.out",
+        clearProps: "all",
+      });
+      if (bimbinganList.length > 0) {
+        gsap.from(".bimbingan-detail-row", {
+          opacity: 0,
+          y: 8,
+          stagger: 0.03,
+          duration: 0.3,
+          ease: "power2.out",
+          clearProps: "all",
+        });
+      }
+    },
+    { scope: detailRef, dependencies: [siswa, bimbinganList] }
+  );
 
   useEffect(() => {
     if (!id) return;
@@ -64,7 +90,7 @@ export default function SiswaDetailPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div ref={detailRef} className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header Bar */}
       <AppHeader breadcrumb={`Siswa: ${siswa.nama}`} />
 
@@ -80,7 +106,7 @@ export default function SiswaDetailPage() {
       </div>
 
       {/* Profil Header Hero Card */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-8 shadow-xs">
+      <div className="siswa-hero-card bg-white rounded-3xl border border-slate-100 p-8 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 bg-gradient-to-tr from-violet-600 to-indigo-500 rounded-3xl flex items-center justify-center text-white font-black text-xl shadow-md">
@@ -146,7 +172,7 @@ export default function SiswaDetailPage() {
                 </tr>
               ) : (
                 bimbinganList.map((item, idx) => (
-                  <tr key={item.id} className="hover:bg-slate-50/70 transition-colors h-12 text-slate-700">
+                  <tr key={item.id} className="bimbingan-detail-row hover:bg-slate-50/70 transition-colors h-12 text-slate-700">
                     <td className="py-2.5 px-3 text-center text-slate-400 font-medium">{idx + 1}</td>
                     <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                       {formatDate(item.tanggal)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Building2, UserCheck, Calendar, FileSpreadsheet } from "lucide-react";
 import {
   SekolahForm,
@@ -9,9 +9,23 @@ import {
   ImportExcelForm,
 } from "@/components/forms/pengaturan-forms";
 import { AppHeader } from "@/components/app-header";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function PengaturanPage() {
   const [activeTab, setActiveTab] = useState<"sekolah" | "guru" | "periode" | "impor">("sekolah");
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!panelRef.current) return;
+      gsap.fromTo(
+        panelRef.current,
+        { opacity: 0, x: 10 },
+        { opacity: 1, x: 0, duration: 0.35, ease: "power2.out", clearProps: "all" }
+      );
+    },
+    { dependencies: [activeTab], scope: panelRef }
+  );
 
   const tabs = [
     { id: "sekolah", label: "Profil Sekolah", icon: Building2 },
@@ -58,7 +72,7 @@ export default function PengaturanPage() {
         </div>
 
         {/* Tab Content Panel */}
-        <div className="col-span-3 bg-white border border-slate-100 rounded-3xl p-8 shadow-xs">
+        <div ref={panelRef} className="col-span-3 bg-white border border-slate-100 rounded-3xl p-8 shadow-xs">
           {activeTab === "sekolah" && (
             <div className="space-y-5">
               <div className="pb-3 border-b border-slate-100">

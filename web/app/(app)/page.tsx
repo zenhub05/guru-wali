@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -22,6 +22,7 @@ import { JenisDonutChart } from "@/components/charts/jenis-donut";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { AppHeader } from "@/components/app-header";
 import { formatDate } from "@/lib/format";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -67,9 +68,23 @@ export default function DashboardPage() {
   }, [semesterFilter, kelas]);
 
   const teacherName = guru?.nama || guru?.nama_guru || "Guru Wali";
+  const dashboardRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!stats || !dashboardRef.current) return;
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      tl.from(".gsap-header-row", { opacity: 0, y: -8, duration: 0.35 })
+        .from(".gsap-chart-tren", { opacity: 0, y: 16, duration: 0.4 }, "-=0.15")
+        .from(".gsap-stat-card", { opacity: 0, y: 16, scale: 0.96, stagger: 0.05, duration: 0.35 }, "-=0.25")
+        .from(".gsap-donut-card", { opacity: 0, y: 18, stagger: 0.08, duration: 0.4 }, "-=0.2")
+        .from(".gsap-summary-table", { opacity: 0, y: 18, stagger: 0.08, duration: 0.4 }, "-=0.25");
+    },
+    { dependencies: [stats], scope: dashboardRef }
+  );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div ref={dashboardRef} className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header Bar */}
       <AppHeader
         kelasSelector={
@@ -104,7 +119,7 @@ export default function DashboardPage() {
       />
 
       {/* Title & Period Tabs Row (Persis video "Project statistics") */}
-      <div className="flex items-center justify-between pt-1">
+      <div className="gsap-header-row flex items-center justify-between pt-1">
         <div className="flex items-center gap-2">
           <h1 className="text-xl font-black tracking-tight text-slate-900">
             Statistik Perkembangan Siswa
@@ -161,60 +176,68 @@ export default function DashboardPage() {
           {/* Row 1: Line Chart (Left span 7) + 4 Stat Cards in 2x2 grid (Right span 5) */}
           <div className="grid grid-cols-12 gap-5 items-stretch">
             {/* Left 7 Columns: Tren Line Chart */}
-            <div className="col-span-7 flex flex-col">
+            <div className="gsap-chart-tren col-span-7 flex flex-col">
               <TrenLineChart data={stats.tren_bulanan} />
             </div>
 
             {/* Right 5 Columns: 2x2 Grid of StatCards */}
             <div className="col-span-5 grid grid-cols-2 gap-3.5">
               {/* Featured Gradient Card (Top-Left): Siswa Butuh Bantuan */}
-              <StatCard
-                title="Butuh Bantuan"
-                value={stats.butuh_bantuan}
-                subtitle="Siswa Perlu Bantuan"
-                icon={AlertTriangle}
-                variant="gradient"
-                trend={{ value: `${stats.butuh_bantuan} Siswa`, positive: false }}
-              />
+              <div className="gsap-stat-card">
+                <StatCard
+                  title="Butuh Bantuan"
+                  value={stats.butuh_bantuan}
+                  subtitle="Siswa Perlu Bantuan"
+                  icon={AlertTriangle}
+                  variant="gradient"
+                  trend={{ value: `${stats.butuh_bantuan} Siswa`, positive: false }}
+                />
+              </div>
 
               {/* Card 2: Total Siswa Terdaftar */}
-              <StatCard
-                title="Total Siswa"
-                value={stats.total_siswa}
-                subtitle="Siswa Aktif"
-                icon={Users}
-                variant="purple"
-                trend={{ value: "Aktif", positive: true }}
-              />
+              <div className="gsap-stat-card">
+                <StatCard
+                  title="Total Siswa"
+                  value={stats.total_siswa}
+                  subtitle="Siswa Aktif"
+                  icon={Users}
+                  variant="purple"
+                  trend={{ value: "Aktif", positive: true }}
+                />
+              </div>
 
               {/* Card 3: Total Sesi Bimbingan */}
-              <StatCard
-                title="Total Bimbingan"
-                value={stats.total_bimbingan}
-                subtitle="Sesi Dilaksanakan"
-                icon={MessageSquareHeart}
-                variant="cyan"
-                trend={{ value: "Tercatat", positive: true }}
-              />
+              <div className="gsap-stat-card">
+                <StatCard
+                  title="Total Bimbingan"
+                  value={stats.total_bimbingan}
+                  subtitle="Sesi Dilaksanakan"
+                  icon={MessageSquareHeart}
+                  variant="cyan"
+                  trend={{ value: "Tercatat", positive: true }}
+                />
+              </div>
 
               {/* Card 4: Siswa Belum Dibimbing */}
-              <StatCard
-                title="Belum Dibimbing"
-                value={stats.belum_dibimbing}
-                subtitle="Belum Tersentuh"
-                icon={HelpCircle}
-                variant="pink"
-                trend={{ value: `${stats.belum_dibimbing} Anak`, positive: stats.belum_dibimbing === 0 }}
-              />
+              <div className="gsap-stat-card">
+                <StatCard
+                  title="Belum Dibimbing"
+                  value={stats.belum_dibimbing}
+                  subtitle="Belum Tersentuh"
+                  icon={HelpCircle}
+                  variant="pink"
+                  trend={{ value: `${stats.belum_dibimbing} Anak`, positive: stats.belum_dibimbing === 0 }}
+                />
+              </div>
             </div>
           </div>
 
           {/* Row 2: 2 Donut Cards (Left span 6: Jenis, Right span 6: Status) */}
           <div className="grid grid-cols-12 gap-5">
-            <div className="col-span-6">
+            <div className="gsap-donut-card col-span-6">
               <JenisDonutChart data={stats.jenis_dist} />
             </div>
-            <div className="col-span-6">
+            <div className="gsap-donut-card col-span-6">
               <StatusBarChart
                 data={stats.status_dist}
                 belumDibimbing={stats.belum_dibimbing}
@@ -225,7 +248,7 @@ export default function DashboardPage() {
           {/* Row 3: 2 Summary Tables (5 Terakhir & 5 Paling Butuh Perhatian) */}
           <div className="grid grid-cols-2 gap-5">
             {/* 5 Terakhir Dibimbing */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+            <div className="gsap-summary-table bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-50">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 tracking-tight">5 Terakhir Dibimbing</h3>
@@ -281,7 +304,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 5 Siswa Paling Butuh Perhatian */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+            <div className="gsap-summary-table bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-50">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 tracking-tight">Siswa Prioritas Intervensi</h3>

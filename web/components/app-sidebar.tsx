@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -14,6 +15,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 const menuItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -28,6 +30,28 @@ const menuItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  useGSAP(() => {
+    const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+    tl.from(".sidebar-brand", {
+      scale: 0.85,
+      opacity: 0,
+      duration: 0.45,
+      ease: "back.out(1.5)",
+    })
+      .from(".sidebar-nav-item", {
+        opacity: 0,
+        x: -12,
+        stagger: 0.04,
+        duration: 0.35,
+      }, "-=0.2")
+      .from(".sidebar-footer", {
+        opacity: 0,
+        y: 8,
+        duration: 0.3,
+      }, "-=0.15");
+  }, { scope: sidebarRef });
 
   const handleLogout = async () => {
     try {
@@ -39,15 +63,18 @@ export function AppSidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white text-slate-700 flex flex-col h-screen fixed left-0 top-0 border-r border-slate-100 z-30 select-none shadow-[2px_0_12px_rgba(0,0,0,0.02)]">
+    <aside
+      ref={sidebarRef}
+      className="w-64 bg-white text-slate-700 flex flex-col h-screen fixed left-0 top-0 border-r border-slate-100 z-30 select-none shadow-[2px_0_12px_rgba(0,0,0,0.02)]"
+    >
       {/* Brand Header */}
-      <div className="h-20 flex items-center px-6 gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+      <div className="h-20 flex items-center px-6 gap-3.5 sidebar-brand">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
           <GraduationCap className="w-5 h-5" />
         </div>
         <div>
-          <h1 className="font-bold text-slate-900 text-base tracking-tight leading-tight">Guru Wali</h1>
-          <p className="text-[11px] font-medium text-slate-400">SMK N 1 Jogonalan</p>
+          <h1 className="font-extrabold text-slate-900 text-base tracking-tight leading-tight">Guru Wali</h1>
+          <p className="text-[11px] font-semibold text-slate-400">SMK N 1 Jogonalan</p>
         </div>
       </div>
 
@@ -64,20 +91,20 @@ export function AppSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all relative ${
+              className={`sidebar-nav-item flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition-all relative group cursor-pointer ${
                 isActive
-                  ? "bg-violet-50 text-violet-700 font-semibold shadow-xs"
+                  ? "bg-violet-50 text-violet-700 shadow-xs"
                   : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
               <Icon
-                className={`w-4 h-4 shrink-0 transition-colors ${
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                   isActive ? "text-violet-600" : "text-slate-400"
                 }`}
               />
               <span>{item.label}</span>
               {isActive && (
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-violet-600 rounded-l-full" />
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-violet-600 rounded-l-full shadow-xs" />
               )}
             </Link>
           );
@@ -85,11 +112,11 @@ export function AppSidebar() {
       </nav>
 
       {/* Footer / Logout */}
-      <div className="p-4 border-t border-slate-100">
+      <div className="p-4 border-t border-slate-100 sidebar-footer">
         <button
           onClick={handleLogout}
           type="button"
-          className="flex w-full items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+          className="flex w-full items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 shrink-0" />
           <span>Keluar</span>

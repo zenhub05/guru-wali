@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { Search, Users, ExternalLink, ChevronRight, User } from "lucide-react";
 import { api } from "@/lib/api";
@@ -8,12 +8,29 @@ import type { Siswa, PaginatedList } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { AppHeader } from "@/components/app-header";
 import { formatDate } from "@/lib/format";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function SiswaPage() {
   const [siswaList, setSiswaList] = useState<Siswa[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedKelas, setSelectedKelas] = useState("");
+  const tableRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!siswaList.length || !tableRef.current) return;
+      gsap.from(".siswa-row-item", {
+        opacity: 0,
+        y: 8,
+        stagger: 0.02,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "all",
+      });
+    },
+    { dependencies: [siswaList], scope: tableRef }
+  );
 
   const fetchSiswa = () => {
     setLoading(true);
@@ -97,7 +114,7 @@ export default function SiswaPage() {
       </div>
 
       {/* Modern Table Container */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
+      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -128,7 +145,7 @@ export default function SiswaPage() {
               siswaList.map((siswa, idx) => (
                 <tr
                   key={siswa.id}
-                  className="hover:bg-slate-50/70 transition-colors h-12 text-slate-700"
+                  className="siswa-row-item hover:bg-slate-50/70 transition-colors h-12 text-slate-700"
                 >
                   <td className="py-2.5 px-3 text-center text-slate-400 font-medium">{idx + 1}</td>
                   <td className="py-2.5 px-3 font-mono text-slate-600 font-semibold">{siswa.nis}</td>

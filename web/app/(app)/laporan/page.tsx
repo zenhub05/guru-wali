@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { FileText, Download, Eye, FileSpreadsheet, Printer, X, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Siswa, PaginatedList } from "@/lib/types";
@@ -8,6 +8,7 @@ import { PeriodeFilter } from "@/components/periode-filter";
 import { SiswaCombobox } from "@/components/siswa-combobox";
 import { laporanHref, type LaporanParams } from "@/lib/laporan.ts";
 import { AppHeader } from "@/components/app-header";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function LaporanPage() {
   const [scope, setScope] = useState<"siswa" | "kelas" | "jurnal">("siswa");
@@ -20,6 +21,22 @@ export default function LaporanPage() {
   const [sampai, setSampai] = useState("");
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const laporanRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!laporanRef.current) return;
+      gsap.from(".laporan-scope-card", {
+        opacity: 0,
+        y: 12,
+        stagger: 0.06,
+        duration: 0.4,
+        ease: "power2.out",
+        clearProps: "all",
+      });
+    },
+    { scope: laporanRef }
+  );
 
   useEffect(() => {
     api
@@ -68,7 +85,7 @@ export default function LaporanPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div ref={laporanRef} className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header Bar */}
       <AppHeader breadcrumb="Cetak Laporan" />
 
@@ -115,7 +132,7 @@ export default function LaporanPage() {
                   setScope(item.id as "siswa" | "kelas" | "jurnal");
                   setPreviewUrl(null);
                 }}
-                className={`cursor-pointer rounded-2xl p-4 flex flex-col justify-between transition-all border ${
+                className={`laporan-scope-card cursor-pointer rounded-2xl p-4 flex flex-col justify-between transition-all border ${
                   scope === item.id
                     ? "border-violet-600 bg-violet-50/40 shadow-xs"
                     : "border-slate-100 hover:border-slate-200 bg-slate-50/40 hover:bg-white"

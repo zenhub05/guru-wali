@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Plus, Edit2, Trash2, Copy, Check, Library, Sparkles, BookOpen } from "lucide-react";
 import { api } from "@/lib/api";
 import type { BankCatatan } from "@/lib/types";
 import { groupByKategori, KATEGORI_ORDER } from "@/components/forms/bank-form.ts";
 import { BankFormModal } from "@/components/forms/bank-form.tsx";
 import { AppHeader } from "@/components/app-header";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function BankCatatanPage() {
   const [bankList, setBankList] = useState<BankCatatan[]>([]);
@@ -14,6 +15,22 @@ export default function BankCatatanPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<BankCatatan | null>(null);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (loading || !containerRef.current) return;
+      gsap.from(".bank-column-item", {
+        opacity: 0,
+        y: 18,
+        stagger: 0.08,
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "all",
+      });
+    },
+    { dependencies: [loading], scope: containerRef }
+  );
 
   const fetchBank = () => {
     setLoading(true);
@@ -80,13 +97,13 @@ export default function BankCatatanPage() {
           Memuat pustaka bank catatan...
         </div>
       ) : (
-        <div className="grid grid-cols-4 gap-5 items-start">
+        <div ref={containerRef} className="grid grid-cols-4 gap-5 items-start">
           {KATEGORI_ORDER.map((kat) => {
             const items = grouped[kat] || [];
             return (
               <div
                 key={kat}
-                className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden flex flex-col"
+                className="bank-column-item bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden flex flex-col"
               >
                 {/* Column Header */}
                 <div className="p-4 bg-slate-50/60 border-b border-slate-100 flex items-center justify-between">

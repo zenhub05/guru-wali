@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useState, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Plus, X, Search, Filter, MessageSquareHeart } from "lucide-react";
@@ -11,6 +11,7 @@ import { PeriodeFilter } from "@/components/periode-filter";
 import { BimbinganForm } from "@/components/forms/bimbingan-form.tsx";
 import { AppHeader } from "@/components/app-header";
 import { formatDate } from "@/lib/format";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 function BimbinganPageContent() {
   const searchParams = useSearchParams();
@@ -22,6 +23,22 @@ function BimbinganPageContent() {
   const [tahunAjaran, setTahunAjaran] = useState<string | undefined>(undefined);
   const [semester, setSemester] = useState<string | undefined>(undefined);
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const tableRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!bimbinganList.length || !tableRef.current) return;
+      gsap.from(".bimbingan-row-item", {
+        opacity: 0,
+        y: 8,
+        stagger: 0.02,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "all",
+      });
+    },
+    { dependencies: [bimbinganList], scope: tableRef }
+  );
 
   const fetchBimbingan = () => {
     setLoading(true);
@@ -105,7 +122,7 @@ function BimbinganPageContent() {
       </div>
 
       {/* Modern Table Container */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
+      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
@@ -133,7 +150,7 @@ function BimbinganPageContent() {
               </tr>
             ) : (
               bimbinganList.map((item, idx) => (
-                <tr key={item.id} className="hover:bg-slate-50/70 transition-colors h-14 text-slate-700">
+                <tr key={item.id} className="bimbingan-row-item hover:bg-slate-50/70 transition-colors h-14 text-slate-700">
                   <td className="py-2.5 px-3 text-center text-slate-400 font-medium">{idx + 1}</td>
                   <td className="py-2.5 px-3 text-slate-600 font-semibold whitespace-nowrap">
                     {formatDate(item.tanggal)}

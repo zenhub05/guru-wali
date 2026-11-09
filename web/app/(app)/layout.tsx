@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, useRef } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { api } from "@/lib/api";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 export default function AppLayout({
   children,
@@ -11,7 +12,9 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [ready, setReady] = useState(false);
+  const pageContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -44,6 +47,18 @@ export default function AppLayout({
     };
   }, [router]);
 
+  useGSAP(
+    () => {
+      if (!ready || !pageContentRef.current) return;
+      gsap.fromTo(
+        pageContentRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", clearProps: "all" }
+      );
+    },
+    { dependencies: [pathname, ready], scope: pageContentRef }
+  );
+
   if (!ready) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-slate-50">
@@ -59,7 +74,9 @@ export default function AppLayout({
     <div className="flex min-h-screen bg-[#f4f6fb]">
       <AppSidebar />
       <main className="ml-64 flex-1 p-8 min-w-0">
-        <div className="max-w-7xl mx-auto">{children}</div>
+        <div ref={pageContentRef} className="max-w-7xl mx-auto will-change-[opacity,transform]">
+          {children}
+        </div>
       </main>
     </div>
   );
