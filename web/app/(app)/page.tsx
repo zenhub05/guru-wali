@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -8,25 +8,27 @@ import {
   AlertTriangle,
   HelpCircle,
   ExternalLink,
-  Calendar,
+  ChevronDown,
+  Info,
+  Plus,
+  Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import type { DashboardStats, Siswa, PaginatedList } from "@/lib/types";
+import type { DashboardStats, Siswa, PaginatedList, Guru } from "@/lib/types";
 import { StatCard } from "@/components/stat-card";
 import { StatusBarChart } from "@/components/charts/status-bar";
 import { TrenLineChart } from "@/components/charts/tren-line.tsx";
 import { JenisDonutChart } from "@/components/charts/jenis-donut";
-import { PeriodeFilter } from "@/components/periode-filter";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { formatDate } from "@/lib/format";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tahunAjaran, setTahunAjaran] = useState<string | undefined>(undefined);
-  const [semester, setSemester] = useState<string | undefined>(undefined);
+  const [semesterFilter, setSemesterFilter] = useState<string>("");
   const [kelas, setKelas] = useState<string>("");
   const [kelasList, setKelasList] = useState<string[]>([]);
+  const [guru, setGuru] = useState<Guru | null>(null);
 
   // Fetch classes for filter dropdown
   useEffect(() => {
@@ -40,14 +42,18 @@ export default function DashboardPage() {
         setKelasList(Array.from(set).sort());
       })
       .catch(() => {});
+
+    api
+      .get<Guru>("/api/pengaturan/guru")
+      .then((g) => setGuru(g))
+      .catch(() => {});
   }, []);
 
   const fetchDashboard = () => {
     setLoading(true);
     api
       .get<DashboardStats>("/api/dashboard", {
-        tahun_ajaran: tahunAjaran,
-        semester: semester,
+        semester: semesterFilter || undefined,
         kelas: kelas || undefined,
       })
       .then((data) => setStats(data))
@@ -57,133 +63,228 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchDashboard();
-  }, [tahunAjaran, semester, kelas]);
+  }, [semesterFilter, kelas]);
+
+  const teacherName = guru?.nama || guru?.nama_guru || "Guru Wali";
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Ringkasan statistik pendampingan siswa dan monitoring wali kelas.
-          </p>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Top Header Bar (Persis layout video) */}
+      <div className="flex items-center justify-between pt-1">
+        {/* Left: Class / Scope Switcher Pill Badge */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 bg-slate-900 text-white pl-2 pr-3 py-1.5 rounded-xl shadow-xs border border-slate-800">
+            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-cyan-400 to-indigo-500 flex items-center justify-center text-white text-[11px] font-black">
+              GW
+            </div>
+            <select
+              value={kelas}
+              onChange={(e) => setKelas(e.target.value)}
+              className="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer pr-1"
+            >
+              <option value="" className="text-slate-900 bg-white font-medium">
+                Semua Kelas
+              </option>
+              {kelasList.map((k) => (
+                <option key={k} value={k} className="text-slate-900 bg-white font-medium">
+                  Kelas {k}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+            <Link
+              href="/bimbingan"
+              title="Catat Bimbingan Baru"
+              className="ml-1 w-5 h-5 rounded-full bg-violet-600 hover:bg-violet-500 flex items-center justify-center text-white transition-colors"
+            >
+              <Plus className="w-3 h-3" />
+            </Link>
+          </div>
+
+          <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-400">
+            <span>SMK Negeri 1 Jogonalan</span>
+          </div>
         </div>
 
-        {/* Filters */}
-        <div className="flex items-center gap-3 bg-white p-2 rounded-lg border border-slate-200 shadow-xs">
-          <PeriodeFilter
-            onChange={({ tahun_ajaran, semester }) => {
-              setTahunAjaran(tahun_ajaran);
-              setSemester(semester);
-            }}
-          />
+        {/* Right: Teacher Profile Avatar Pill */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 bg-white border border-slate-100 pl-1.5 pr-3 py-1.5 rounded-full shadow-xs">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-600 to-indigo-700 flex items-center justify-center text-white font-bold text-xs shadow-xs">
+              {teacherName.charAt(0)}
+            </div>
+            <span className="text-xs font-bold text-slate-800">{teacherName}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+          </div>
+        </div>
+      </div>
 
-          <select
-            value={kelas}
-            onChange={(e) => setKelas(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xs focus:border-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-800"
+      {/* Title & Period Tabs Row (Persis video "Project statistics") */}
+      <div className="flex items-center justify-between pt-1">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-black tracking-tight text-slate-900">
+            Statistik Perkembangan Siswa
+          </h1>
+          <div className="w-5 h-5 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center">
+            <Info className="w-3 h-3" />
+          </div>
+        </div>
+
+        {/* Period Filter Tabs (Persis "30 days, 90 days, 6 months, 12 months" di video) */}
+        <div className="flex items-center bg-white p-1 rounded-full border border-slate-100 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setSemesterFilter("")}
+            className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+              semesterFilter === ""
+                ? "bg-slate-900 text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
           >
-            <option value="">Semua Kelas</option>
-            {kelasList.map((k) => (
-              <option key={k} value={k}>
-                Kelas {k}
-              </option>
-            ))}
-          </select>
+            Semua Periode
+          </button>
+          <button
+            type="button"
+            onClick={() => setSemesterFilter("Ganjil")}
+            className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+              semesterFilter === "Ganjil"
+                ? "bg-violet-700 text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            Semester Ganjil
+          </button>
+          <button
+            type="button"
+            onClick={() => setSemesterFilter("Genap")}
+            className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+              semesterFilter === "Genap"
+                ? "bg-violet-700 text-white shadow-xs"
+                : "text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            Semester Genap
+          </button>
         </div>
       </div>
 
       {loading && !stats ? (
-        <div className="py-16 text-center text-xs text-slate-400 bg-white rounded-lg border border-slate-200">
+        <div className="py-20 text-center text-xs font-medium text-slate-400 bg-white rounded-3xl border border-slate-100 shadow-xs">
           Memuat data statistik...
         </div>
       ) : stats ? (
         <>
-          {/* 4 Stat Cards */}
-          <div className="grid grid-cols-4 gap-4">
-            <StatCard
-              title="Total Siswa"
-              value={stats.total_siswa}
-              subtitle="Siswa aktif terdaftar"
-              icon={Users}
-              variant="blue"
-            />
-            <StatCard
-              title="Bimbingan Periode Ini"
-              value={stats.total_bimbingan}
-              subtitle="Total sesi bimbingan"
-              icon={MessageSquareHeart}
-              variant="default"
-            />
-            <StatCard
-              title="Butuh Bantuan"
-              value={stats.butuh_bantuan}
-              subtitle="Perlu intervensi khusus"
-              icon={AlertTriangle}
-              variant="danger"
-            />
-            <StatCard
-              title="Belum Dibimbing"
-              value={stats.belum_dibimbing}
-              subtitle="Belum ada riwayat"
-              icon={HelpCircle}
-              variant="warning"
-            />
+          {/* Row 1: Line Chart (Left span 7) + 4 Stat Cards in 2x2 grid (Right span 5) */}
+          <div className="grid grid-cols-12 gap-5 items-stretch">
+            {/* Left 7 Columns: Tren Line Chart */}
+            <div className="col-span-7 flex flex-col">
+              <TrenLineChart data={stats.tren_bulanan} />
+            </div>
+
+            {/* Right 5 Columns: 2x2 Grid of StatCards */}
+            <div className="col-span-5 grid grid-cols-2 gap-3.5">
+              {/* Featured Gradient Card (Top-Left): Siswa Butuh Bantuan */}
+              <StatCard
+                title="Butuh Bantuan"
+                value={stats.butuh_bantuan}
+                subtitle="Siswa Perlu Bantuan"
+                icon={AlertTriangle}
+                variant="gradient"
+                trend={{ value: `${stats.butuh_bantuan} Siswa`, positive: false }}
+              />
+
+              {/* Card 2: Total Siswa Terdaftar */}
+              <StatCard
+                title="Total Siswa"
+                value={stats.total_siswa}
+                subtitle="Siswa Aktif"
+                icon={Users}
+                variant="purple"
+                trend={{ value: "Aktif", positive: true }}
+              />
+
+              {/* Card 3: Total Sesi Bimbingan */}
+              <StatCard
+                title="Total Bimbingan"
+                value={stats.total_bimbingan}
+                subtitle="Sesi Dilaksanakan"
+                icon={MessageSquareHeart}
+                variant="cyan"
+                trend={{ value: "Tercatat", positive: true }}
+              />
+
+              {/* Card 4: Siswa Belum Dibimbing */}
+              <StatCard
+                title="Belum Dibimbing"
+                value={stats.belum_dibimbing}
+                subtitle="Belum Tersentuh"
+                icon={HelpCircle}
+                variant="pink"
+                trend={{ value: `${stats.belum_dibimbing} Anak`, positive: stats.belum_dibimbing === 0 }}
+              />
+            </div>
           </div>
 
-          {/* 3 Charts */}
-          <div className="grid grid-cols-3 gap-4">
-            <StatusBarChart
-              data={stats.status_dist}
-              belumDibimbing={stats.belum_dibimbing}
-            />
-            <TrenLineChart data={stats.tren_bulanan} />
-            <JenisDonutChart data={stats.jenis_dist} />
+          {/* Row 2: 2 Donut Cards (Left span 6: Jenis, Right span 6: Status) */}
+          <div className="grid grid-cols-12 gap-5">
+            <div className="col-span-6">
+              <JenisDonutChart data={stats.jenis_dist} />
+            </div>
+            <div className="col-span-6">
+              <StatusBarChart
+                data={stats.status_dist}
+                belumDibimbing={stats.belum_dibimbing}
+              />
+            </div>
           </div>
 
-          {/* 2 Summary Tables */}
-          <div className="grid grid-cols-2 gap-4">
-            {/* Terakhir Dibimbing */}
-            <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden">
-              <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h3 className="text-xs font-bold text-slate-800">5 Terakhir Dibimbing</h3>
+          {/* Row 3: 2 Summary Tables (5 Terakhir & 5 Paling Butuh Perhatian) */}
+          <div className="grid grid-cols-2 gap-5">
+            {/* 5 Terakhir Dibimbing */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-50">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 tracking-tight">5 Terakhir Dibimbing</h3>
+                  <p className="text-[11px] font-medium text-slate-400 mt-0.5">Sesi bimbingan yang baru dicatat</p>
+                </div>
                 <Link
                   href="/bimbingan"
-                  className="text-[11px] font-semibold text-blue-800 hover:underline"
+                  className="text-[11px] font-bold text-violet-700 hover:text-violet-900 hover:underline inline-flex items-center gap-1"
                 >
-                  Lihat Semua
+                  <span>Lihat Semua</span>
+                  <ExternalLink className="w-3 h-3" />
                 </Link>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-100 text-slate-500 font-semibold text-[11px] bg-slate-50/50">
-                      <th className="py-2 px-3">Nama Siswa</th>
-                      <th className="py-2 px-3 w-24">Kelas</th>
-                      <th className="py-2 px-3 w-28">Tanggal</th>
-                      <th className="py-2 px-3 w-28 text-center">Status</th>
+                    <tr className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider pb-2">
+                      <th className="py-2 px-2">Nama Siswa</th>
+                      <th className="py-2 px-2 w-20">Kelas</th>
+                      <th className="py-2 px-2 w-24">Tanggal</th>
+                      <th className="py-2 px-2 w-28 text-center">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-50">
                     {stats.terakhir_dibimbing.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-slate-400">
-                          Belum ada data bimbingan.
+                        <td colSpan={4} className="py-6 text-center text-slate-400 text-xs">
+                          Belum ada riwayat bimbingan.
                         </td>
                       </tr>
                     ) : (
                       stats.terakhir_dibimbing.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-50/70 h-9">
-                          <td className="py-1.5 px-3 font-medium text-slate-900 truncate max-w-[160px]">
-                            <Link href={`/siswa/${item.id}`} className="hover:text-blue-800">
+                        <tr key={item.id} className="hover:bg-slate-50/70 transition-colors h-10">
+                          <td className="py-2 px-2 font-semibold text-slate-900 truncate max-w-[170px]">
+                            <Link href={`/siswa/${item.id}`} className="hover:text-violet-700">
                               {item.nama}
                             </Link>
                           </td>
-                          <td className="py-1.5 px-3 text-slate-600">{item.kelas}</td>
-                          <td className="py-1.5 px-3 text-slate-500">{formatDate(item.tanggal)}</td>
-                          <td className="py-1.5 px-3 text-center">
+                          <td className="py-2 px-2 text-slate-500 font-medium">{item.kelas}</td>
+                          <td className="py-2 px-2 text-slate-400 font-medium text-[11px]">
+                            {formatDate(item.tanggal)}
+                          </td>
+                          <td className="py-2 px-2 text-center">
                             <StatusBadge status={item.status} />
                           </td>
                         </tr>
@@ -194,48 +295,52 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Paling Butuh Perhatian */}
-            <div className="bg-white rounded-lg border border-slate-200 shadow-xs overflow-hidden">
-              <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h3 className="text-xs font-bold text-slate-800">5 Paling Butuh Perhatian</h3>
+            {/* 5 Siswa Paling Butuh Perhatian */}
+            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-50">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 tracking-tight">Siswa Prioritas Intervensi</h3>
+                  <p className="text-[11px] font-medium text-slate-400 mt-0.5">Siswa dengan status Butuh Bantuan / Perhatian</p>
+                </div>
                 <Link
                   href="/siswa"
-                  className="text-[11px] font-semibold text-blue-800 hover:underline"
+                  className="text-[11px] font-bold text-violet-700 hover:text-violet-900 hover:underline inline-flex items-center gap-1"
                 >
-                  Lihat Semua
+                  <span>Daftar Siswa</span>
+                  <ExternalLink className="w-3 h-3" />
                 </Link>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-100 text-slate-500 font-semibold text-[11px] bg-slate-50/50">
-                      <th className="py-2 px-3">Nama Siswa</th>
-                      <th className="py-2 px-3 w-24">Kelas</th>
-                      <th className="py-2 px-3 w-28">Terakhir</th>
-                      <th className="py-2 px-3 w-28 text-center">Status</th>
+                    <tr className="text-slate-400 font-semibold text-[10px] uppercase tracking-wider pb-2">
+                      <th className="py-2 px-2">Nama Siswa</th>
+                      <th className="py-2 px-2 w-20">Kelas</th>
+                      <th className="py-2 px-2 w-24">Terakhir</th>
+                      <th className="py-2 px-2 w-28 text-center">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-50">
                     {stats.perlu_perhatian.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-6 text-center text-slate-400">
+                        <td colSpan={4} className="py-6 text-center text-slate-400 text-xs">
                           Tidak ada siswa dalam kategori perhatian khusus.
                         </td>
                       </tr>
                     ) : (
                       stats.perlu_perhatian.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-50/70 h-9">
-                          <td className="py-1.5 px-3 font-medium text-slate-900 truncate max-w-[160px]">
-                            <Link href={`/siswa/${item.id}`} className="hover:text-blue-800">
+                        <tr key={item.id} className="hover:bg-slate-50/70 transition-colors h-10">
+                          <td className="py-2 px-2 font-semibold text-slate-900 truncate max-w-[170px]">
+                            <Link href={`/siswa/${item.id}`} className="hover:text-violet-700">
                               {item.nama}
                             </Link>
                           </td>
-                          <td className="py-1.5 px-3 text-slate-600">{item.kelas}</td>
-                          <td className="py-1.5 px-3 text-slate-500">
+                          <td className="py-2 px-2 text-slate-500 font-medium">{item.kelas}</td>
+                          <td className="py-2 px-2 text-slate-400 font-medium text-[11px]">
                             {formatDate(item.tanggal_terakhir)}
                           </td>
-                          <td className="py-1.5 px-3 text-center">
+                          <td className="py-2 px-2 text-center">
                             <StatusBadge status={item.status_terakhir} />
                           </td>
                         </tr>

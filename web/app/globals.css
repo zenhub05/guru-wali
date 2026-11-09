@@ -9,8 +9,11 @@
     min-width: 1280px;
     font-family: var(--font-sans);
     color: #0f172a;
-    background-color: #f8fafc;
+    background-color: #f4f6fb;
     -webkit-font-smoothing: antialiased;
   }
 }
 
+.card-gradient-featured {
+  background: linear-gradient(135deg, #06b6d4 0%, #818cf8 50%, #ec4899 100%);
+}

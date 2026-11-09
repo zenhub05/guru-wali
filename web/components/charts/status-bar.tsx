@@ -9,55 +9,106 @@ interface StatusBarProps {
 
 export function StatusBarChart({ data, belumDibimbing = 0 }: StatusBarProps) {
   const categories = [
-    { label: "Baik", count: data["Baik"] || 0, color: "bg-emerald-500", text: "text-emerald-700" },
-    {
-      label: "Perlu Perhatian",
-      count: data["Perlu Perhatian"] || 0,
-      color: "bg-amber-500",
-      text: "text-amber-700",
-    },
-    {
-      label: "Butuh Bantuan",
-      count: data["Butuh Bantuan"] || 0,
-      color: "bg-rose-500",
-      text: "text-rose-700",
-    },
-    {
-      label: "Belum Dibimbing",
-      count: belumDibimbing,
-      color: "bg-slate-400",
-      text: "text-slate-600",
-    },
+    { label: "Baik", count: data["Baik"] || 0, color: "#10b981", dotBg: "bg-emerald-500", text: "text-emerald-700" },
+    { label: "Perlu Perhatian", count: data["Perlu Perhatian"] || 0, color: "#f59e0b", dotBg: "bg-amber-500", text: "text-amber-700" },
+    { label: "Butuh Bantuan", count: data["Butuh Bantuan"] || 0, color: "#f43f5e", dotBg: "bg-rose-500", text: "text-rose-700" },
+    { label: "Belum Dibimbing", count: belumDibimbing, color: "#94a3b8", dotBg: "bg-slate-400", text: "text-slate-600" },
   ];
 
-  const max = Math.max(...categories.map((c) => c.count), 1);
+  const total = categories.reduce((acc, c) => acc + c.count, 0);
+
+  // Dominant category (or Baik)
+  const baikCount = data["Baik"] || 0;
+  const baikPct = total > 0 ? Math.round((baikCount / total) * 100) : 0;
+
+  // SVG Donut calculation
+  const size = 150;
+  const strokeWidth = 20;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  let currentAngle = 0;
 
   return (
-    <div className="bg-white rounded-lg border border-slate-200 p-5 shadow-xs">
-      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
-        Distribusi Status Bimbingan
-      </h3>
+    <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="text-sm font-bold text-slate-900 tracking-tight">Kondisi Siswa</h3>
+          <p className="text-[11px] font-medium text-slate-400 mt-0.5">Proporsi status perkembangan peserta didik</p>
+        </div>
+        <span className="text-xs font-semibold text-slate-400 font-mono">{total} Siswa</span>
+      </div>
 
-      <div className="space-y-3">
-        {categories.map((cat) => {
-          const pct = Math.round((cat.count / max) * 100);
-          return (
-            <div key={cat.label} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-slate-700">{cat.label}</span>
-                <span className={`font-bold font-mono ${cat.text}`}>{cat.count}</span>
+      <div className="grid grid-cols-2 items-center gap-4">
+        {/* Left: Status legend table (persis gaya Share of Voice di video) */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">
+            <span>Status</span>
+            <span>Jumlah</span>
+          </div>
+          {categories.map((cat, idx) => (
+            <div key={cat.label} className="flex items-center justify-between text-xs py-0.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[10px] font-bold text-slate-300 w-3">{idx + 1}</span>
+                <span className={`w-2 h-2 rounded-full shrink-0 ${cat.dotBg}`} />
+                <span className="text-slate-700 font-medium truncate text-[11px]">
+                  {cat.label}
+                </span>
               </div>
-              <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full ${cat.color} rounded-full transition-all duration-300`}
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+              <span className={`font-bold font-mono text-[11px] ml-2 ${cat.text}`}>{cat.count}</span>
             </div>
-          );
-        })}
+          ))}
+        </div>
+
+        {/* Right: Segmented Donut Ring */}
+        <div className="relative flex items-center justify-center shrink-0">
+          <svg width={size} height={size} className="transform -rotate-90">
+            {total === 0 ? (
+              <circle
+                cx={size / 2}
+                cy={size / 2}
+                r={radius}
+                fill="none"
+                stroke="#f1f5f9"
+                strokeWidth={strokeWidth}
+              />
+            ) : (
+              categories.map((cat) => {
+                const strokeDasharray = `${(cat.count / total) * circumference} ${circumference}`;
+                const strokeDashoffset = -currentAngle;
+                currentAngle += (cat.count / total) * circumference;
+
+                if (cat.count === 0) return null;
+
+                return (
+                  <circle
+                    key={cat.label}
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
+                    fill="none"
+                    stroke={cat.color}
+                    strokeWidth={strokeWidth}
+                    strokeDasharray={strokeDasharray}
+                    strokeDashoffset={strokeDashoffset}
+                    className="transition-all duration-500"
+                  />
+                );
+              })
+            )}
+          </svg>
+
+          {/* Center text in donut hole */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+            <span className="text-2xl font-black tracking-tight text-emerald-600 leading-none">
+              {baikPct}%
+            </span>
+            <span className="text-[10px] font-semibold text-slate-400 truncate max-w-[70px] mt-1">
+              Status Baik
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
