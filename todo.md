@@ -26,7 +26,7 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 
 ## Fase 3 — Antarmuka
 
-- [ ] Task 13: Frontend scaffold — layout, sidebar, login, api client
+- [x] Task 13: Frontend scaffold — layout, sidebar, login, api client
 - [ ] Task 14: Halaman Siswa — daftar dan detail
 - [ ] Task 15: Halaman Bimbingan — form dan tabel
 - [ ] Task 16: Halaman Jurnal
