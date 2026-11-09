@@ -28,7 +28,7 @@ File ini hanya ringkasan status. Centang saat task selesai dan test lulus.
 
 - [x] Task 13: Frontend scaffold — layout, sidebar, login, api client
 - [x] Task 14: Halaman Siswa — daftar dan detail
-- [ ] Task 15: Halaman Bimbingan — form dan tabel
+- [x] Task 15: Halaman Bimbingan — form dan tabel
 - [ ] Task 16: Halaman Jurnal
 - [ ] Task 17: Halaman Bank Catatan
 - [ ] Task 18: Halaman Dashboard
