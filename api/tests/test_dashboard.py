@@ -87,3 +87,15 @@ def test_last_12_months_wraps_year():
 
     months = last_12_months(date(2026, 3, 15))
     assert months[0] == "2025-04" and months[-1] == "2026-03" and len(months) == 12
+
+
+async def test_siswa_status_dist_and_terakhir_bimbingan_id(client):
+    sid = await make_siswa(client)
+    await make_siswa(client)
+    await make_bimbingan(client, sid, status="Butuh Bantuan", tanggal="2026-10-01")
+    await make_bimbingan(client, sid, status="Baik", tanggal="2026-10-02")
+    d = (await client.get("/api/dashboard")).json()
+    assert d["status_dist"] == {"Baik": 1, "Perlu Perhatian": 0, "Butuh Bantuan": 1}
+    assert d["siswa_status_dist"] == {"Baik": 1, "Perlu Perhatian": 0, "Butuh Bantuan": 0}
+    assert len(d["terakhir_dibimbing"]) == 2
+    assert d["terakhir_dibimbing"][0]["bimbingan_id"] != d["terakhir_dibimbing"][1]["bimbingan_id"]

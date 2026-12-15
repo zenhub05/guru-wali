@@ -3,7 +3,7 @@
 import { useEffect, useState, Suspense, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Plus, X, Search, Filter, MessageSquareHeart } from "lucide-react";
+import { Plus, X, Pencil, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Bimbingan, PaginatedList } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
@@ -20,6 +20,7 @@ function BimbinganPageContent() {
   const [bimbinganList, setBimbinganList] = useState<Bimbingan[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(Boolean(siswaIdParam));
+  const [editingItem, setEditingItem] = useState<Bimbingan | null>(null);
   const [tahunAjaran, setTahunAjaran] = useState<string | undefined>(undefined);
   const [semester, setSemester] = useState<string | undefined>(undefined);
   const [statusFilter, setStatusFilter] = useState<string>("");
@@ -64,7 +65,18 @@ function BimbinganPageContent() {
 
   const handleFormSuccess = () => {
     setShowForm(false);
+    setEditingItem(null);
     fetchBimbingan();
+  };
+
+  const handleDelete = async (item: Bimbingan) => {
+    if (!confirm("Hapus catatan bimbingan ini?")) return;
+    try {
+      await api.del(`/api/bimbingan/${item.id}`);
+      fetchBimbingan();
+    } catch (err) {
+      console.error("Error deleting bimbingan:", err);
+    }
   };
 
   return (
@@ -73,7 +85,7 @@ function BimbinganPageContent() {
       <AppHeader breadcrumb="Layanan Bimbingan" />
 
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-black tracking-tight text-slate-900">Layanan Bimbingan</h1>
           <p className="text-xs text-slate-400 font-medium mt-0.5">
@@ -83,7 +95,15 @@ function BimbinganPageContent() {
 
         <button
           type="button"
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            if (showForm) {
+              setShowForm(false);
+              setEditingItem(null);
+            } else {
+              setEditingItem(null);
+              setShowForm(true);
+            }
+          }}
           className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -96,14 +116,18 @@ function BimbinganPageContent() {
         <div className="flex justify-center py-2 animate-in fade-in duration-200">
           <BimbinganForm
             initialSiswaId={siswaIdParam ? parseInt(siswaIdParam, 10) : undefined}
+            initialData={editingItem}
             onSuccess={handleFormSuccess}
-            onCancel={() => setShowForm(false)}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingItem(null);
+            }}
           />
         </div>
       )}
 
       {/* Filter Toolbar */}
-      <div className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
         <PeriodeFilter
           onChange={({ tahun_ajaran, semester }) => {
             setTahunAjaran(tahun_ajaran);
@@ -126,8 +150,8 @@ function BimbinganPageContent() {
       </div>
 
       {/* Modern Table Container */}
-      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
-        <table className="w-full text-left text-xs border-collapse">
+      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-6 shadow-xs overflow-x-auto">
+        <table className="w-full min-w-[820px] text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-3 w-12 text-center">No</th>
@@ -137,18 +161,19 @@ function BimbinganPageContent() {
               <th className="py-3 px-3">Permasalahan</th>
               <th className="py-3 px-3">Tindak Lanjut</th>
               <th className="py-3 px-3 w-32 text-center">Status</th>
+              <th className="py-3 px-3 w-24 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
             {loading ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
                   Memuat data bimbingan...
                 </td>
               </tr>
             ) : bimbinganList.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
                   Tidak ada data bimbingan pada filter ini.
                 </td>
               </tr>
@@ -190,6 +215,29 @@ function BimbinganPageContent() {
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     <StatusBadge status={item.status} />
+                  </td>
+                  <td className="py-2.5 px-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingItem(item);
+                          setShowForm(true);
+                        }}
+                        className="p-1.5 text-slate-500 hover:text-violet-700 hover:bg-violet-50 rounded-xl transition-colors cursor-pointer"
+                        title="Edit Bimbingan"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item)}
+                        className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                        title="Hapus Bimbingan"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

@@ -1,8 +1,9 @@
+from datetime import date as _date, time as _time
 import re
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.enums import SEMESTER_VALUES
+from app.enums import JENIS_VALUES, SEMESTER_VALUES, STATUS_VALUES
 
 TAHUN_AJARAN_RE = re.compile(r"^\d{4}/\d{4}$")
 
@@ -16,17 +17,17 @@ def _check_tahun_ajaran(value: str) -> str:
 class SekolahIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    nama_sekolah: str = ""
-    npsn: str = ""
-    alamat: str = ""
-    kode_pos: str = ""
-    desa: str = ""
-    kecamatan: str = ""
-    kabupaten: str = ""
-    provinsi: str = ""
-    email: str = ""
-    nama_kepala_sekolah: str = ""
-    nip_kepala_sekolah: str = ""
+    nama_sekolah: str = Field(default="", max_length=200)
+    npsn: str = Field(default="", max_length=30)
+    alamat: str = Field(default="", max_length=300)
+    kode_pos: str = Field(default="", max_length=10)
+    desa: str = Field(default="", max_length=100)
+    kecamatan: str = Field(default="", max_length=100)
+    kabupaten: str = Field(default="", max_length=100)
+    provinsi: str = Field(default="", max_length=100)
+    email: str = Field(default="", max_length=120)
+    nama_kepala_sekolah: str = Field(default="", max_length=200)
+    nip_kepala_sekolah: str = Field(default="", max_length=40)
 
 
 class SekolahOut(SekolahIn):
@@ -36,12 +37,12 @@ class SekolahOut(SekolahIn):
 class GuruIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    nama: str = ""
-    nip: str = ""
-    email: str = ""
-    hp: str = ""
-    jabatan: str = "Guru Wali"
-    unit_kerja: str = ""
+    nama: str = Field(default="", max_length=200)
+    nip: str = Field(default="", max_length=40)
+    email: str = Field(default="", max_length=120)
+    hp: str = Field(default="", max_length=40)
+    jabatan: str = Field(default="Guru Wali", max_length=100)
+    unit_kerja: str = Field(default="", max_length=200)
 
 
 class GuruOut(GuruIn):
@@ -70,10 +71,16 @@ class PeriodeOut(BaseModel):
     semester: str
 
 
+_SISWA_LIMITS = {"nis": 30, "nama": 200, "kelas": 50}
+
+
 def _not_blank(value: str, field: str) -> str:
     value = " ".join(value.split())
     if not value:
         raise ValueError(f"{field} wajib diisi")
+    limit = _SISWA_LIMITS.get(field)
+    if limit and len(value) > limit:
+        raise ValueError(f"{field} maksimal {limit} karakter")
     return value
 
 
@@ -113,6 +120,7 @@ class SiswaOut(BaseModel):
     aktif: bool
     jumlah_bimbingan: int = 0
     status_terakhir: str | None = None
+    tanggal_terakhir: _date | None = None
 
 
 class SiswaList(BaseModel):
@@ -121,10 +129,6 @@ class SiswaList(BaseModel):
 
 
 # --- bimbingan ---
-
-from datetime import date as _date  # noqa: E402
-
-from app.enums import JENIS_VALUES, STATUS_VALUES  # noqa: E402
 
 
 def _check_in(value: str, allowed: list[str], field: str) -> str:
@@ -232,10 +236,6 @@ class BimbinganList(BaseModel):
 
 # --- jurnal ---
 
-from datetime import time as _time  # noqa: E402
-
-from pydantic import Field, model_validator  # noqa: E402
-
 
 class _JurnalFields(BaseModel):
     @field_validator("topik", "tindak_lanjut", check_fields=False)
@@ -253,6 +253,8 @@ class _JurnalFields(BaseModel):
         if v is None:
             return None
         v = " ".join(v.split())
+        if len(v) > 100:
+            raise ValueError("kelompok maksimal 100 karakter")
         return v or None
 
     @field_validator("fokus", check_fields=False)
@@ -373,3 +375,17 @@ class BankCatatanOut(BaseModel):
     topik: str
     tindak_lanjut: str
     urutan: int
+
+
+# --- foto bimbingan ---
+
+
+class FotoOut(BaseModel):
+    id: int
+    kategori: str
+    siswa_id: int | None
+    nama_siswa: str | None
+    tahun_ajaran: str
+    semester: str
+    keterangan: str
+    url: str

@@ -19,7 +19,7 @@ export function SiswaCombobox({ value, onChange, className = "" }: SiswaCombobox
 
   useEffect(() => {
     api
-      .get<PaginatedList<Siswa>>("/api/siswa")
+      .get<PaginatedList<Siswa>>("/api/siswa", { page_size: 500 })
       .then((data) => setSiswaList(data.items || []))
       .catch((err) => console.error("Error fetching siswa for combobox:", err));
   }, []);

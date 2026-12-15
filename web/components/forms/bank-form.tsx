@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, X, AlertCircle } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { BankCatatan } from "@/lib/types";
@@ -19,8 +19,6 @@ export function BankFormModal({
   onClose,
   onSuccess,
 }: BankFormModalProps) {
-  if (!isOpen) return null;
-
   const isEdit = Boolean(initialData?.id);
   const [kategori, setKategori] = useState(initialData?.kategori || KATEGORI_ORDER[0]);
   const [topik, setTopik] = useState(initialData?.topik || "");
@@ -28,6 +26,16 @@ export function BankFormModal({
   const [urutan, setUrutan] = useState(initialData?.urutan || 1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setKategori(initialData?.kategori || KATEGORI_ORDER[0]);
+    setTopik(initialData?.topik || "");
+    setTindakLanjut(initialData?.tindak_lanjut || "");
+    setUrutan(initialData?.urutan || 1);
+    setError(null);
+  }, [initialData, isOpen]);
+
+  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,7 +76,7 @@ export function BankFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
       <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-100 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <h3 className="font-bold text-slate-900 text-sm">

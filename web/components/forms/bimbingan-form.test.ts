@@ -28,3 +28,15 @@ test("accepts complete input", () => {
   );
 });
 
+test("rejects blank tindak_lanjut", () => {
+  const errs = validateBimbingan({
+    siswa_id: 1,
+    tanggal: "2026-10-20",
+    jenis: "Pendampingan Akademik",
+    catatan: "x",
+    tindak_lanjut: "   ",
+    status: "Baik",
+  });
+  assert.ok(errs.includes("Tindak lanjut wajib diisi"));
+});
+

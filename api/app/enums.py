@@ -19,6 +19,12 @@ class Semester(str, Enum):
     GENAP = "Genap"
 
 
+class KategoriFoto(str, Enum):
+    KELOMPOK = "Kelompok"
+    INDIVIDU = "Individu"
+
+
 JENIS_VALUES = [e.value for e in JenisBimbingan]
 STATUS_VALUES = [e.value for e in StatusBimbingan]
 SEMESTER_VALUES = [e.value for e in Semester]
+KATEGORI_FOTO_VALUES = [e.value for e in KategoriFoto]

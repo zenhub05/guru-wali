@@ -86,7 +86,8 @@ Proyek ini gagal walaupun teknisnya jalan, kalau:
 | Backend | FastAPI, Python 3.12, SQLAlchemy 2 (async), Alembic, Pydantic v2 |
 | Database | PostgreSQL 17 (winget tidak menyediakan 16; fitur yang dipakai sama) |
 | Auth | Satu password lokal, cookie session HttpOnly, `SECRET_KEY` dari `.env` |
-| PDF | Template Jinja2 → HTML → Microsoft Edge headless `--print-to-pdf` (bawaan Windows 11) |
+| PDF | Template Jinja2 → HTML → Microsoft Edge / Chrome headless `--print-to-pdf` |
+| Word (.docx) | `python-docx` (dokumen lengkap: cover, lampiran bimbingan, dokumentasi foto) |
 | Excel | openpyxl (import + export) |
 | Menjalankan | Python 3.12 venv (`api/.venv`) + `uvicorn`; Node.js + `npm` untuk web |
 
@@ -126,6 +127,12 @@ bank_catatan
 
 periode_aktif (singleton, 1 baris)
   id, tahun_ajaran (text), semester (enum: Ganjil|Genap)
+
+foto_bimbingan
+  id, kategori (enum: Kelompok|Individu), siswa_id → siswa NULLABLE,
+  tahun_ajaran (text), semester (enum: Ganjil|Genap),
+  keterangan (text), file_path (text), created_at
+  index: (tahun_ajaran, semester), (kategori)
 ```
 
 `periode_aktif` mengisi nilai awal `tahun_ajaran`/`semester` di form dan menjadi filter
@@ -177,11 +184,8 @@ Bank Catatan, Laporan, Pengaturan.
 - CRUD. Tombol "pakai" mengisi form bimbingan.
 
 **7. Laporan**
-- Pilih cakupan (satu siswa / semua siswa di kelas), tahun ajaran + semester, dan rentang tanggal
-  opsional → preview HTML → tombol "Cetak PDF".
-- Format mengikuti sheet `PELAPORAN`: header sekolah, data guru wali, data siswa,
-  tabel bimbingan, blok tanda tangan (Kepala Sekolah kiri, Guru Wali kanan, tempat+tanggal).
-- Ekspor Excel: seluruh data bimbingan + jurnal untuk rentang tanggal.
+- Tab 1 — Cetak Laporan & Ekspor: pilih cakupan (satu siswa / semua siswa di kelas / jurnal / dokumen lengkap dengan cover + lampiran A & B + foto bimbingan), tahun ajaran + semester, dan rentang tanggal opsional → preview PDF / unduh PDF / unduh Word (`.docx`) / ekspor Excel.
+- Tab 2 — Dokumentasi Foto: upload foto kegiatan bimbingan kategori `Kelompok` atau `Individu` (opsional tautkan ke siswa + keterangan) untuk dilampirkan otomatis di dokumen lengkap.
 
 **8. Pengaturan**
 - Data sekolah, data guru wali (form).

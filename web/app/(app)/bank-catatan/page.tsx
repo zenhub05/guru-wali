@@ -74,7 +74,7 @@ export default function BankCatatanPage() {
       <AppHeader breadcrumb="Bank Catatan" />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-black tracking-tight text-slate-900">Bank Catatan Bimbingan</h1>
           <p className="text-xs text-slate-400 font-medium mt-0.5">
@@ -101,7 +101,7 @@ export default function BankCatatanPage() {
           Memuat pustaka bank catatan...
         </div>
       ) : (
-        <div ref={containerRef} className="grid grid-cols-4 gap-5 items-start">
+        <div ref={containerRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start">
           {KATEGORI_ORDER.map((kat) => {
             const items = grouped[kat] || [];
             return (

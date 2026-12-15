@@ -32,7 +32,7 @@ export default function PengaturanPage() {
     { id: "guru", label: "Data Guru Wali", icon: UserCheck },
     { id: "periode", label: "Periode Aktif", icon: Calendar },
     { id: "impor", label: "Impor Data Excel", icon: FileSpreadsheet },
-  ];
+  ] as const;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -47,9 +47,9 @@ export default function PengaturanPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Tab Navigation */}
-        <div className="col-span-1 bg-white border border-slate-100 rounded-3xl p-3 shadow-xs space-y-1.5">
+        <div className="lg:col-span-1 bg-white border border-slate-100 rounded-3xl p-3 shadow-xs grid grid-cols-2 lg:grid-cols-1 gap-1.5">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -57,7 +57,7 @@ export default function PengaturanPage() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-bold text-left transition-all cursor-pointer ${
                   isActive
                     ? "bg-violet-600 text-white shadow-xs"
@@ -72,7 +72,7 @@ export default function PengaturanPage() {
         </div>
 
         {/* Tab Content Panel */}
-        <div ref={panelRef} className="col-span-3 bg-white border border-slate-100 rounded-3xl p-8 shadow-xs">
+        <div ref={panelRef} className="lg:col-span-3 bg-white border border-slate-100 rounded-3xl p-5 sm:p-8 shadow-xs">
           {activeTab === "sekolah" && (
             <div className="space-y-5">
               <div className="pb-3 border-b border-slate-100">

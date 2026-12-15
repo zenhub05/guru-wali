@@ -19,6 +19,7 @@ class TrenTitik(BaseModel):
 
 
 class TerakhirDibimbing(BaseModel):
+    bimbingan_id: int
     id: int
     nama: str
     kelas: str
@@ -40,6 +41,7 @@ class DashboardOut(BaseModel):
     butuh_bantuan: int
     belum_dibimbing: int
     status_dist: dict[str, int]
+    siswa_status_dist: dict[str, int]
     jenis_dist: dict[str, int]
     tren_bulanan: list[TrenTitik]
     terakhir_dibimbing: list[TerakhirDibimbing]
@@ -119,11 +121,23 @@ async def dashboard(
 
     terakhir = (
         await db.execute(
-            select(Siswa.id, Siswa.nama, Siswa.kelas, Bimbingan.tanggal, Bimbingan.status)
+            select(
+                Bimbingan.id.label("bimbingan_id"),
+                Siswa.id,
+                Siswa.nama,
+                Siswa.kelas,
+                Bimbingan.tanggal,
+                Bimbingan.status,
+            )
             .select_from(Bimbingan).join(Siswa).where(*scope)
             .order_by(Bimbingan.tanggal.desc(), Bimbingan.id.desc()).limit(5)
         )
     ).all()
+
+    siswa_status_dist = {v: 0 for v in STATUS_VALUES}
+    for r in latest:
+        if r.status in siswa_status_dist:
+            siswa_status_dist[r.status] += 1
 
     # Tren: 12 bulan terakhir, hanya filter kelas (bukan periode — rentangnya lintas semester).
     months = last_12_months(datetime.now(JAKARTA).date())
@@ -144,10 +158,18 @@ async def dashboard(
         butuh_bantuan=sum(1 for r in latest if r.status == butuh),
         belum_dibimbing=total_siswa - len(latest),
         status_dist=status_dist,
+        siswa_status_dist=siswa_status_dist,
         jenis_dist=jenis_dist,
         tren_bulanan=[TrenTitik(bulan=m, jumlah=tren_rows.get(m, 0)) for m in months],
         terakhir_dibimbing=[
-            TerakhirDibimbing(id=r.id, nama=r.nama, kelas=r.kelas, tanggal=r.tanggal, status=r.status)
+            TerakhirDibimbing(
+                bimbingan_id=r.bimbingan_id,
+                id=r.id,
+                nama=r.nama,
+                kelas=r.kelas,
+                tanggal=r.tanggal,
+                status=r.status,
+            )
             for r in terakhir
         ],
         perlu_perhatian=[

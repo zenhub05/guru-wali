@@ -103,6 +103,7 @@ export interface BankCatatan {
 }
 
 export interface TerakhirDibimbing {
+  bimbingan_id: number;
   id: number;
   nama: string;
   kelas: string;
@@ -129,6 +130,7 @@ export interface DashboardStats {
   butuh_bantuan: number;
   belum_dibimbing: number;
   status_dist: Record<string, number>;
+  siswa_status_dist: Record<string, number>;
   jenis_dist: Record<string, number>;
   tren_bulanan: TrenTitik[];
   terakhir_dibimbing: TerakhirDibimbing[];
@@ -138,5 +140,18 @@ export interface DashboardStats {
 export interface AuthStatus {
   authenticated: boolean;
   protected: boolean;
+}
+
+export type KategoriFoto = "Kelompok" | "Individu";
+
+export interface FotoBimbingan {
+  id: number;
+  kategori: KategoriFoto;
+  siswa_id: number | null;
+  nama_siswa: string | null;
+  tahun_ajaran: string;
+  semester: Semester;
+  keterangan: string;
+  url: string;
 }
 

@@ -118,3 +118,11 @@ async def test_status_terakhir_follows_latest_date(client):
     item = (await client.get(f"/api/siswa/{sid}")).json()
     assert item["status_terakhir"] == "Butuh Bantuan"
     assert item["jumlah_bimbingan"] == 2
+
+
+async def test_soft_deleted_siswa_excluded_from_bimbingan_list_and_create(client):
+    sid = await make_siswa(client)
+    await make_bimbingan(client, sid)
+    assert (await client.delete(f"/api/siswa/{sid}")).status_code == 204
+    assert (await client.get("/api/bimbingan")).json()["total"] == 0
+    assert (await client.post("/api/bimbingan", json={**BASE, "siswa_id": sid})).status_code == 404

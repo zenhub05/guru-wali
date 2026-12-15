@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Check, AlertCircle } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import type { PeriodeAktif, JenisBimbingan, StatusBimbingan, BankCatatan } from "@/lib/types";
+import { localToday } from "@/lib/format";
+import type { Bimbingan, PeriodeAktif, JenisBimbingan, StatusBimbingan, BankCatatan } from "@/lib/types";
 import { SiswaCombobox } from "@/components/siswa-combobox";
 import { BankCatatanPicker } from "@/components/bank-catatan-picker";
 import { validateBimbingan } from "./bimbingan-form.ts";
 
 interface BimbinganFormProps {
   initialSiswaId?: number;
+  initialData?: Bimbingan | null;
   onSuccess?: () => void;
   onCancel?: () => void;
 }
@@ -23,21 +25,41 @@ const JENIS_OPTIONS: JenisBimbingan[] = [
 
 const STATUS_OPTIONS: StatusBimbingan[] = ["Baik", "Perlu Perhatian", "Butuh Bantuan"];
 
-export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: BimbinganFormProps) {
-  const [siswaId, setSiswaId] = useState<number | null>(initialSiswaId || null);
-  const [tanggal, setTanggal] = useState(new Date().toISOString().split("T")[0]);
-  const [tahunAjaran, setTahunAjaran] = useState("");
-  const [semester, setSemester] = useState<"Ganjil" | "Genap">("Ganjil");
-  const [jenis, setJenis] = useState<JenisBimbingan>("Pendampingan Akademik");
-  const [permasalahan, setPermasalahan] = useState("");
-  const [tindakLanjut, setTindakLanjut] = useState("");
-  const [status, setStatus] = useState<StatusBimbingan>("Baik");
+export function BimbinganForm({ initialSiswaId, initialData, onSuccess, onCancel }: BimbinganFormProps) {
+  const isEdit = Boolean(initialData?.id);
+  const [siswaId, setSiswaId] = useState<number | null>(initialData?.siswa_id ?? initialSiswaId ?? null);
+  const [tanggal, setTanggal] = useState(initialData?.tanggal || localToday());
+  const [tahunAjaran, setTahunAjaran] = useState(initialData?.tahun_ajaran || "");
+  const [semester, setSemester] = useState<"Ganjil" | "Genap">(initialData?.semester || "Ganjil");
+  const [jenis, setJenis] = useState<JenisBimbingan>(initialData?.jenis || "Pendampingan Akademik");
+  const [permasalahan, setPermasalahan] = useState(initialData?.catatan || "");
+  const [tindakLanjut, setTindakLanjut] = useState(initialData?.tindak_lanjut || "");
+  const [status, setStatus] = useState<StatusBimbingan>(initialData?.status || "Baik");
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
+    if (initialData) {
+      setSiswaId(initialData.siswa_id);
+      setTanggal(initialData.tanggal);
+      setTahunAjaran(initialData.tahun_ajaran);
+      setSemester(initialData.semester);
+      setJenis(initialData.jenis);
+      setPermasalahan(initialData.catatan);
+      setTindakLanjut(initialData.tindak_lanjut);
+      setStatus(initialData.status);
+      setErrors([]);
+      return;
+    }
+    setSiswaId(initialSiswaId ?? null);
+    setTanggal(localToday());
+    setJenis("Pendampingan Akademik");
+    setPermasalahan("");
+    setTindakLanjut("");
+    setStatus("Baik");
+    setErrors([]);
     api
       .get<PeriodeAktif>("/api/pengaturan/periode")
       .then((p) => {
@@ -48,9 +70,12 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
         const year = new Date().getFullYear();
         setTahunAjaran(`${year}/${year + 1}`);
       });
-  }, []);
+  }, [initialData, initialSiswaId]);
 
   const handleBankSelect = (item: BankCatatan) => {
+    if (JENIS_OPTIONS.includes(item.kategori as JenisBimbingan)) {
+      setJenis(item.kategori as JenisBimbingan);
+    }
     setPermasalahan(item.topik);
     setTindakLanjut(item.tindak_lanjut);
   };
@@ -75,7 +100,7 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
     setSubmitting(true);
 
     try {
-      await api.post("/api/bimbingan", {
+      const payload = {
         siswa_id: siswaId,
         tanggal,
         tahun_ajaran: tahunAjaran,
@@ -84,7 +109,12 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
         catatan: permasalahan.trim(),
         tindak_lanjut: tindakLanjut.trim(),
         status,
-      });
+      };
+      if (isEdit && initialData?.id) {
+        await api.patch(`/api/bimbingan/${initialData.id}`, payload);
+      } else {
+        await api.post("/api/bimbingan", payload);
+      }
 
       if (onSuccess) onSuccess();
     } catch (err) {
@@ -102,7 +132,9 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
     <div className="w-full max-w-2xl bg-white border border-slate-100 rounded-3xl p-8 shadow-xl">
       <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
         <div>
-          <h2 className="text-base font-black text-slate-900 tracking-tight">Form Layanan Bimbingan</h2>
+          <h2 className="text-base font-black text-slate-900 tracking-tight">
+            {isEdit ? "Edit Layanan Bimbingan" : "Form Layanan Bimbingan"}
+          </h2>
           <p className="text-xs text-slate-400 font-medium">Catat sesi pendampingan siswa secara terstruktur.</p>
         </div>
         <button
@@ -276,7 +308,7 @@ export function BimbinganForm({ initialSiswaId, onSuccess, onCancel }: Bimbingan
             className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-6 py-2.5 rounded-2xl font-bold disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
           >
             <Check className="w-4 h-4" />
-            <span>{submitting ? "Menyimpan..." : "Simpan Bimbingan"}</span>
+            <span>{submitting ? "Menyimpan..." : isEdit ? "Perbarui Bimbingan" : "Simpan Bimbingan"}</span>
           </button>
         </div>
       </form>

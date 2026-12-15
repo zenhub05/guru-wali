@@ -15,7 +15,9 @@ def verify_password(plain: str, expected: str) -> bool:
 
 def make_token() -> str:
     return hmac.new(
-        settings.secret_key.encode(), b"gw", hashlib.sha256
+        settings.secret_key.encode(),
+        f"gw:{settings.app_password}".encode(),
+        hashlib.sha256,
     ).hexdigest()
 
 

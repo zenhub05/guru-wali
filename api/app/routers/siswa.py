@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import session
-from app.models import Bimbingan, Siswa
+from app.models import Bimbingan, Jurnal, Siswa
 from app.schemas import SiswaIn, SiswaList, SiswaOut, SiswaPatch
 
 router = APIRouter(prefix="/api/siswa", tags=["siswa"])
@@ -30,18 +30,32 @@ def _status_terakhir_col():
     )
 
 
+def _tanggal_terakhir_col():
+    return (
+        select(Bimbingan.tanggal)
+        .where(Bimbingan.siswa_id == Siswa.id)
+        .order_by(Bimbingan.tanggal.desc(), Bimbingan.id.desc())
+        .limit(1)
+        .correlate(Siswa)
+        .scalar_subquery()
+    )
+
+
 def _to_out(row) -> SiswaOut:
-    siswa, jumlah, status_terakhir = row
+    siswa, jumlah, status_terakhir, tanggal_terakhir = row
     out = SiswaOut.model_validate(siswa)
     out.jumlah_bimbingan = jumlah or 0
     out.status_terakhir = status_terakhir
+    out.tanggal_terakhir = tanggal_terakhir
     return out
 
 
 async def _fetch_one(db: AsyncSession, siswa_id: int) -> SiswaOut:
     row = (
         await db.execute(
-            select(Siswa, _jumlah_col(), _status_terakhir_col()).where(Siswa.id == siswa_id)
+            select(Siswa, _jumlah_col(), _status_terakhir_col(), _tanggal_terakhir_col()).where(
+                Siswa.id == siswa_id
+            )
         )
     ).first()
     if row is None:
@@ -60,7 +74,8 @@ async def list_siswa(
 ) -> SiswaList:
     jumlah = _jumlah_col()
     status_terakhir = _status_terakhir_col()
-    stmt = select(Siswa, jumlah, status_terakhir).where(Siswa.aktif.is_(True))
+    tanggal_terakhir = _tanggal_terakhir_col()
+    stmt = select(Siswa, jumlah, status_terakhir, tanggal_terakhir).where(Siswa.aktif.is_(True))
     if kelas:
         stmt = stmt.where(Siswa.kelas == kelas)
     if q and q.strip():
@@ -86,6 +101,15 @@ async def list_siswa(
 
 @router.post("", response_model=SiswaOut, status_code=status.HTTP_201_CREATED)
 async def create_siswa(body: SiswaIn, db: AsyncSession = Depends(session)) -> SiswaOut:
+    existing = await db.scalar(select(Siswa).where(Siswa.nis == body.nis))
+    if existing is not None:
+        if existing.aktif:
+            raise HTTPException(status_code=409, detail=f"NIS {body.nis} sudah terdaftar")
+        existing.nama = body.nama
+        existing.kelas = body.kelas
+        existing.aktif = True
+        await db.commit()
+        return await _fetch_one(db, existing.id)
     siswa = Siswa(**body.model_dump())
     db.add(siswa)
     try:
@@ -127,7 +151,10 @@ async def delete_siswa(siswa_id: int, db: AsyncSession = Depends(session)) -> Re
     punya_bimbingan = await db.scalar(
         select(func.count(Bimbingan.id)).where(Bimbingan.siswa_id == siswa_id)
     )
-    if punya_bimbingan:
+    punya_jurnal = await db.scalar(
+        select(func.count(Jurnal.id)).where(Jurnal.siswa_id == siswa_id)
+    )
+    if punya_bimbingan or punya_jurnal:
         siswa.aktif = False
     else:
         await db.delete(siswa)

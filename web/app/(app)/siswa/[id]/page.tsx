@@ -3,8 +3,9 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Plus, Calendar, Clock, User, Award, BookOpen, MessageSquareHeart } from "lucide-react";
+import { ArrowLeft, Plus, Printer } from "lucide-react";
 import { api } from "@/lib/api";
+import { laporanHref } from "@/lib/laporan.ts";
 import type { Siswa, Bimbingan } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { AppHeader } from "@/components/app-header";
@@ -108,8 +109,8 @@ export default function SiswaDetailPage() {
       </div>
 
       {/* Profil Header Hero Card */}
-      <div className="siswa-hero-card bg-white rounded-3xl border border-slate-100 p-8 shadow-xs">
-        <div className="flex items-center justify-between">
+      <div className="siswa-hero-card bg-white rounded-3xl border border-slate-100 p-5 sm:p-8 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-5">
             <div className="w-16 h-16 bg-gradient-to-tr from-violet-600 to-indigo-500 rounded-3xl flex items-center justify-center text-white font-black text-xl shadow-md">
               {siswa.nama.charAt(0).toUpperCase()}
@@ -124,18 +125,29 @@ export default function SiswaDetailPage() {
                 <span>•</span>
                 <span>Kelas: <strong className="text-slate-700 font-bold">{siswa.kelas}</strong></span>
                 <span>•</span>
-                <span>Jenis Kelamin: <strong className="text-slate-700 font-bold">{siswa.jenis_kelamin || "-"}</strong></span>
+                <span>Total Bimbingan: <strong className="text-slate-700 font-bold">{siswa.jumlah_bimbingan ?? bimbinganList.length} sesi</strong></span>
               </div>
             </div>
           </div>
 
-          <Link
-            href={`/bimbingan?siswa_id=${siswa.id}`}
-            className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Bimbingan</span>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <a
+              href={laporanHref({ scope: "siswa", siswaId: siswa.id })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-2xl text-xs font-bold transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Cetak Laporan</span>
+            </a>
+            <Link
+              href={`/bimbingan?siswa_id=${siswa.id}`}
+              className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Tambah Bimbingan</span>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -152,8 +164,8 @@ export default function SiswaDetailPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
+        <div className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-6 shadow-xs overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
                 <th className="py-3 px-3 w-12 text-center">No</th>

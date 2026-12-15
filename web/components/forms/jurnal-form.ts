@@ -28,6 +28,13 @@ export function validateJurnal(input: JurnalInput): string[] {
   ) {
     errors.push("Durasi minimal 1 menit");
   }
+  const topikText = (input.topik !== undefined ? input.topik : input.catatan) ?? "";
+  if (!topikText.trim()) {
+    errors.push("Topik kegiatan wajib diisi");
+  }
+  if (!input.tindak_lanjut || !input.tindak_lanjut.trim()) {
+    errors.push("Tindak lanjut wajib diisi");
+  }
   return errors;
 }
 

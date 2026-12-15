@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, Suspense, useRef } from "react";
-import { Plus, X, BookOpen, Calendar, Clock, Users, ArrowUpDown } from "lucide-react";
+import { Plus, X, Clock, Pencil, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Jurnal, JurnalListResponse } from "@/lib/types";
 import { PeriodeFilter } from "@/components/periode-filter";
@@ -14,9 +14,10 @@ function JurnalPageContent() {
   const [jurnalList, setJurnalList] = useState<Jurnal[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingItem, setEditingItem] = useState<Jurnal | null>(null);
   const [tahunAjaran, setTahunAjaran] = useState<string | undefined>(undefined);
   const [semester, setSemester] = useState<string | undefined>(undefined);
-  const [bulan, setBulan] = useState<number | undefined>(undefined);
+  const [bulan, setBulan] = useState<string>("");
   const tableRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -45,7 +46,7 @@ function JurnalPageContent() {
         tahun_ajaran: tahunAjaran,
         semester: semester,
         bulan: bulan || undefined,
-        limit: 100,
+        page_size: 100,
       })
       .then((data) => setJurnalList(data.items || []))
       .catch((err) => console.error("Error fetching jurnal:", err))
@@ -58,23 +59,19 @@ function JurnalPageContent() {
 
   const handleFormSuccess = () => {
     setShowForm(false);
+    setEditingItem(null);
     fetchJurnal();
   };
 
-  const bulanOptions = [
-    { value: 1, label: "Januari" },
-    { value: 2, label: "Februari" },
-    { value: 3, label: "Maret" },
-    { value: 4, label: "April" },
-    { value: 5, label: "Mei" },
-    { value: 6, label: "Juni" },
-    { value: 7, label: "Juli" },
-    { value: 8, label: "Agustus" },
-    { value: 9, label: "September" },
-    { value: 10, label: "Oktober" },
-    { value: 11, label: "November" },
-    { value: 12, label: "Desember" },
-  ];
+  const handleDelete = async (item: Jurnal) => {
+    if (!confirm("Hapus entri jurnal ini?")) return;
+    try {
+      await api.del(`/api/jurnal/${item.id}`);
+      fetchJurnal();
+    } catch (err) {
+      console.error("Error deleting jurnal:", err);
+    }
+  };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -82,7 +79,7 @@ function JurnalPageContent() {
       <AppHeader breadcrumb="Jurnal Guru Wali" />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-black tracking-tight text-slate-900">Jurnal Guru Wali</h1>
           <p className="text-xs text-slate-400 font-medium mt-0.5">
@@ -92,7 +89,15 @@ function JurnalPageContent() {
 
         <button
           type="button"
-          onClick={() => setShowForm(!showForm)}
+          onClick={() => {
+            if (showForm) {
+              setShowForm(false);
+              setEditingItem(null);
+            } else {
+              setEditingItem(null);
+              setShowForm(true);
+            }
+          }}
           className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-2xl text-xs font-bold transition-colors shadow-xs cursor-pointer"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -104,14 +109,18 @@ function JurnalPageContent() {
       {showForm && (
         <div className="flex justify-center py-2 animate-in fade-in duration-200">
           <JurnalForm
+            initialData={editingItem}
             onSuccess={handleFormSuccess}
-            onCancel={() => setShowForm(false)}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingItem(null);
+            }}
           />
         </div>
       )}
 
       {/* Filter Toolbar */}
-      <div className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
         <PeriodeFilter
           onChange={({ tahun_ajaran, semester }) => {
             setTahunAjaran(tahun_ajaran);
@@ -120,25 +129,28 @@ function JurnalPageContent() {
         />
 
         <div className="flex items-center gap-2">
-          <select
-            value={bulan ?? ""}
-            onChange={(e) => setBulan(e.target.value ? parseInt(e.target.value, 10) : undefined)}
+          <input
+            type="month"
+            value={bulan}
+            onChange={(e) => setBulan(e.target.value)}
             aria-label="Filter Bulan"
             className="rounded-2xl border border-slate-200/80 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-xs focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/10 cursor-pointer transition-all"
-          >
-            <option value="">Semua Bulan</option>
-            {bulanOptions.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </select>
+          />
+          {bulan && (
+            <button
+              type="button"
+              onClick={() => setBulan("")}
+              className="px-3 py-2 rounded-2xl text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
       {/* Modern Table Container */}
-      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
-        <table className="w-full text-left text-xs border-collapse">
+      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-6 shadow-xs overflow-x-auto">
+        <table className="w-full min-w-[820px] text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-3 w-12 text-center">No</th>
@@ -148,18 +160,19 @@ function JurnalPageContent() {
               <th className="py-3 px-3">Topik / Uraian Kegiatan</th>
               <th className="py-3 px-3">Tindak Lanjut</th>
               <th className="py-3 px-3 w-24 text-center">Durasi</th>
+              <th className="py-3 px-3 w-24 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
             {loading ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
                   Memuat data jurnal...
                 </td>
               </tr>
             ) : jurnalList.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
                   Tidak ada catatan jurnal pada periode ini.
                 </td>
               </tr>
@@ -199,6 +212,29 @@ function JurnalPageContent() {
                     <span className="font-mono text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-xl">
                       {item.durasi_menit}m
                     </span>
+                  </td>
+                  <td className="py-2.5 px-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingItem(item);
+                          setShowForm(true);
+                        }}
+                        className="p-1.5 text-slate-500 hover:text-violet-700 hover:bg-violet-50 rounded-xl transition-colors cursor-pointer"
+                        title="Edit Jurnal"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item)}
+                        className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                        title="Hapus Jurnal"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

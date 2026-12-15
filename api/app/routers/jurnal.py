@@ -42,8 +42,10 @@ async def _fetch_one(db: AsyncSession, jurnal_id: int) -> JurnalOut:
 
 
 async def _require_siswa(db: AsyncSession, siswa_id: int | None) -> None:
-    if siswa_id is not None and await db.get(Siswa, siswa_id) is None:
-        raise HTTPException(status_code=404, detail="Siswa tidak ditemukan")
+    if siswa_id is not None:
+        siswa = await db.get(Siswa, siswa_id)
+        if siswa is None or not siswa.aktif:
+            raise HTTPException(status_code=404, detail="Siswa tidak ditemukan")
 
 
 def month_range(bulan: str) -> tuple[date, date]:
@@ -103,8 +105,15 @@ async def patch_jurnal(
     row = await db.get(Jurnal, jurnal_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Jurnal tidak ditemukan")
-    changes = {k: v for k, v in body.model_dump(exclude_unset=True).items() if v is not None}
-    await _require_siswa(db, changes.get("siswa_id"))
+    raw = body.model_dump(exclude_unset=True)
+    nullable = {"siswa_id", "kelompok"}
+    changes = {k: v for k, v in raw.items() if v is not None or k in nullable}
+    if "siswa_id" in changes:
+        await _require_siswa(db, changes["siswa_id"])
+    new_siswa = changes.get("siswa_id", row.siswa_id)
+    new_kelompok = changes.get("kelompok", row.kelompok)
+    if new_siswa is None and not new_kelompok:
+        raise HTTPException(status_code=422, detail="Pilih siswa atau isi kelompok")
     for field, value in changes.items():
         setattr(row, field, value)
     await db.commit()

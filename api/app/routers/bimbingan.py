@@ -41,7 +41,8 @@ async def _fetch_one(db: AsyncSession, bimbingan_id: int) -> BimbinganOut:
 
 
 async def _require_siswa(db: AsyncSession, siswa_id: int) -> None:
-    if await db.get(Siswa, siswa_id) is None:
+    siswa = await db.get(Siswa, siswa_id)
+    if siswa is None or not siswa.aktif:
         raise HTTPException(status_code=404, detail="Siswa tidak ditemukan")
 
 
@@ -59,7 +60,7 @@ async def list_bimbingan(
     page_size: int = Query(default=50, ge=1, le=500),
     db: AsyncSession = Depends(session),
 ) -> BimbinganList:
-    stmt = _base()
+    stmt = _base().where(Siswa.aktif.is_(True))
     filters = {
         Bimbingan.siswa_id: siswa_id,
         Siswa.kelas: kelas,
@@ -96,7 +97,7 @@ async def siswa_timeline(
     db: AsyncSession = Depends(session),
 ) -> list[BimbinganOut]:
     await _require_siswa(db, siswa_id)
-    stmt = _base().where(Bimbingan.siswa_id == siswa_id)
+    stmt = _base().where(Siswa.aktif.is_(True)).where(Bimbingan.siswa_id == siswa_id)
     if tahun_ajaran:
         stmt = stmt.where(Bimbingan.tahun_ajaran == tahun_ajaran)
     if semester:

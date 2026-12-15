@@ -1,20 +1,35 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import Link from "next/link";
-import { Search, Users, ExternalLink, ChevronRight, User } from "lucide-react";
-import { api } from "@/lib/api";
+import { useSearchParams } from "next/navigation";
+import { Search, Users, ChevronRight, Pencil, Trash2, Plus, Upload } from "lucide-react";
+import { api, ApiError } from "@/lib/api";
 import type { Siswa, PaginatedList } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge.tsx";
 import { AppHeader } from "@/components/app-header";
 import { formatDate } from "@/lib/format";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { SiswaFormModal } from "@/components/forms/siswa-form";
+import { SiswaImportModal } from "@/components/forms/siswa-import";
 
-export default function SiswaPage() {
+function SiswaPageContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") || "";
   const [siswaList, setSiswaList] = useState<Siswa[]>([]);
+  const [totalSiswa, setTotalSiswa] = useState(0);
+  const [kelasOptions, setKelasOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery);
+
+  useEffect(() => {
+    setSearch(initialQuery);
+  }, [initialQuery]);
   const [selectedKelas, setSelectedKelas] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Siswa | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -36,14 +51,35 @@ export default function SiswaPage() {
     { dependencies: [siswaList], scope: tableRef }
   );
 
+  const fetchKelasOptions = () => {
+    api
+      .get<PaginatedList<Siswa>>("/api/siswa", { page_size: 500 })
+      .then((data) => {
+        const set = new Set<string>();
+        (data.items || []).forEach((s) => {
+          if (s.kelas) set.add(s.kelas);
+        });
+        setKelasOptions(Array.from(set).sort());
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    fetchKelasOptions();
+  }, []);
+
   const fetchSiswa = () => {
     setLoading(true);
     api
       .get<PaginatedList<Siswa>>("/api/siswa", {
         q: search.trim() || undefined,
         kelas: selectedKelas || undefined,
+        page_size: 500,
       })
-      .then((data) => setSiswaList(data.items || []))
+      .then((data) => {
+        setSiswaList(data.items || []);
+        setTotalSiswa(data.total ?? (data.items || []).length);
+      })
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
   };
@@ -55,39 +91,63 @@ export default function SiswaPage() {
     return () => clearTimeout(timer);
   }, [search, selectedKelas]);
 
-  // Extract distinct classes from returned students
-  const kelasOptions = useMemo(() => {
-    const set = new Set<string>();
-    siswaList.forEach((s) => {
-      if (s.kelas) set.add(s.kelas);
-    });
-    return Array.from(set).sort();
-  }, [siswaList]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const openCreate = () => {
+    setEditing(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (s: Siswa) => {
+    setEditing(s);
+    setFormOpen(true);
+  };
+
+  const handleDelete = async (s: Siswa) => {
+    if (!confirm(`Hapus siswa "${s.nama}"? Data bimbingan terkait tetap dipertahankan, siswa hanya dinonaktifkan.`)) return;
+    try {
+      await api.del(`/api/siswa/${s.id}`);
+      setToast(`Siswa ${s.nama} dihapus.`);
+      fetchSiswa();
+      fetchKelasOptions();
+    } catch (err) {
+      setToast(err instanceof ApiError ? err.detail : "Gagal menghapus siswa");
+    }
+  };
+
+  const handleImportSuccess = (r: { siswa_created: number; siswa_updated: number }) => {
+    setToast(`Import selesai: ${r.siswa_created} baru, ${r.siswa_updated} diperbarui.`);
+    fetchSiswa();
+    fetchKelasOptions();
+  };
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Header Bar */}
       <AppHeader breadcrumb="Data Siswa" />
 
-      {/* Title & Stats Row */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-black tracking-tight text-slate-900">Data Siswa</h1>
           <p className="text-xs text-slate-400 font-medium mt-0.5">
             Daftar lengkap siswa binaan dan pantauan status pendampingan terkini.
           </p>
         </div>
-        <div className="flex items-center gap-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-100 px-4 py-2 rounded-2xl shadow-xs">
-          <div className="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
-            <Users className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-100 px-4 py-2 rounded-2xl shadow-xs">
+            <div className="w-6 h-6 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+              <Users className="w-3.5 h-3.5" />
+            </div>
+            <span>{totalSiswa} Siswa Terdaftar</span>
           </div>
-          <span>{siswaList.length} Siswa Terdaftar</span>
         </div>
       </div>
 
-      {/* Filter & Toolbar Card */}
-      <div className="flex items-center justify-between gap-4 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
-        <div className="flex items-center gap-3 flex-1 max-w-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
+        <div className="flex items-center gap-3 flex-1 min-w-[200px] max-w-md">
           <div className="relative w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5 pointer-events-none" />
             <input
@@ -100,7 +160,7 @@ export default function SiswaPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedKelas}
             onChange={(e) => setSelectedKelas(e.target.value)}
@@ -114,22 +174,35 @@ export default function SiswaPage() {
               </option>
             ))}
           </select>
+          <button
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-100 shadow-xs transition-all cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Import</span>
+          </button>
+          <button
+            onClick={openCreate}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 shadow-xs transition-all cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Tambah</span>
+          </button>
         </div>
       </div>
 
-      {/* Modern Table Container */}
-      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs overflow-hidden">
-        <table className="w-full text-left text-xs border-collapse">
+      <div ref={tableRef} className="bg-white rounded-3xl border border-slate-100 p-4 sm:p-6 shadow-xs overflow-x-auto">
+        <table className="w-full min-w-[760px] text-left text-xs border-collapse">
           <thead>
             <tr className="border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-3 w-12 text-center">No</th>
               <th className="py-3 px-3 w-28">NIS</th>
               <th className="py-3 px-3">Nama Siswa</th>
               <th className="py-3 px-3 w-28">Kelas</th>
-              <th className="py-3 px-3 w-16 text-center">L/P</th>
+              <th className="py-3 px-3 w-24 text-center">Bimbingan</th>
               <th className="py-3 px-3 w-36 text-center">Status Terakhir</th>
               <th className="py-3 px-3 w-36">Tanggal Bimbingan</th>
-              <th className="py-3 px-3 w-24 text-right">Aksi</th>
+              <th className="py-3 px-3 w-28 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -165,8 +238,8 @@ export default function SiswaPage() {
                     </Link>
                   </td>
                   <td className="py-2.5 px-3 text-slate-600 font-medium">{siswa.kelas}</td>
-                  <td className="py-2.5 px-3 text-center text-slate-500 font-semibold">
-                    {siswa.jenis_kelamin || "-"}
+                  <td className="py-2.5 px-3 text-center text-slate-600 font-mono font-semibold">
+                    {siswa.jumlah_bimbingan ?? 0}x
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     <StatusBadge status={siswa.status_terakhir} />
@@ -175,13 +248,28 @@ export default function SiswaPage() {
                     {formatDate(siswa.tanggal_terakhir)}
                   </td>
                   <td className="py-2.5 px-3 text-right">
-                    <Link
-                      href={`/siswa/${siswa.id}`}
-                      className="inline-flex items-center gap-1 text-violet-600 hover:text-violet-800 font-bold bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-xl transition-colors"
-                    >
-                      <span>Detail</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="inline-flex items-center gap-1">
+                      <Link
+                        href={`/siswa/${siswa.id}`}
+                        className="inline-flex items-center gap-1 text-violet-600 hover:text-violet-800 font-bold bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-xl transition-colors"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <button
+                        onClick={() => openEdit(siswa)}
+                        className="inline-flex items-center gap-1 text-slate-600 hover:text-violet-700 font-bold bg-slate-50 hover:bg-violet-50 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+                        title="Edit"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(siswa)}
+                        className="inline-flex items-center gap-1 text-slate-600 hover:text-rose-600 font-bold bg-slate-50 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer"
+                        title="Hapus"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -189,6 +277,37 @@ export default function SiswaPage() {
           </tbody>
         </table>
       </div>
+
+      <SiswaFormModal
+        isOpen={formOpen}
+        initialData={editing}
+        onClose={() => setFormOpen(false)}
+        onSuccess={() => {
+          setToast(editing ? "Data siswa diperbarui." : "Siswa baru ditambahkan.");
+          fetchSiswa();
+          fetchKelasOptions();
+        }}
+      />
+
+      <SiswaImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        onSuccess={handleImportSuccess}
+      />
+
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#042430] border border-[#67f3d5]/40 text-cyan-50 text-xs font-semibold px-5 py-3 rounded-2xl shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+          {toast}
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function SiswaPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-center text-xs font-semibold text-cyan-200/70">Memuat halaman...</div>}>
+      <SiswaPageContent />
+    </Suspense>
   );
 }

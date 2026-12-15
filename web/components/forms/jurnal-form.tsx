@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Check, AlertCircle } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import type { PeriodeAktif, JenisBimbingan, BankCatatan } from "@/lib/types";
+import { localToday } from "@/lib/format";
+import type { Jurnal, PeriodeAktif, JenisBimbingan, BankCatatan } from "@/lib/types";
 import { SiswaCombobox } from "@/components/siswa-combobox";
 import { BankCatatanPicker } from "@/components/bank-catatan-picker";
 import { validateJurnal } from "./jurnal-form.ts";
 
 interface JurnalFormProps {
+  initialData?: Jurnal | null;
   onSuccess?: () => void;
   onCancel?: () => void;
 }
@@ -20,24 +22,50 @@ const FOKUS_OPTIONS: JenisBimbingan[] = [
   "Pembentukan Karakter",
 ];
 
-export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
-  const [mode, setMode] = useState<"siswa" | "kelompok">("kelompok");
-  const [siswaId, setSiswaId] = useState<number | null>(null);
-  const [kelompok, setKelompok] = useState("");
-  const [tanggal, setTanggal] = useState(new Date().toISOString().split("T")[0]);
-  const [waktu, setWaktu] = useState("08:00");
-  const [durasiMenit, setDurasiMenit] = useState<number>(45);
-  const [tahunAjaran, setTahunAjaran] = useState("");
-  const [semester, setSemester] = useState<"Ganjil" | "Genap">("Ganjil");
-  const [fokus, setFokus] = useState<JenisBimbingan>("Pendampingan Akademik");
-  const [topik, setTopik] = useState("");
-  const [tindakLanjut, setTindakLanjut] = useState("");
+export function JurnalForm({ initialData, onSuccess, onCancel }: JurnalFormProps) {
+  const isEdit = Boolean(initialData?.id);
+  const [mode, setMode] = useState<"siswa" | "kelompok">(initialData?.siswa_id ? "siswa" : "kelompok");
+  const [siswaId, setSiswaId] = useState<number | null>(initialData?.siswa_id ?? null);
+  const [kelompok, setKelompok] = useState(initialData?.kelompok || "");
+  const [tanggal, setTanggal] = useState(initialData?.tanggal || localToday());
+  const [waktu, setWaktu] = useState(initialData?.waktu ? initialData.waktu.slice(0, 5) : "08:00");
+  const [durasiMenit, setDurasiMenit] = useState<number>(initialData?.durasi_menit ?? 45);
+  const [tahunAjaran, setTahunAjaran] = useState(initialData?.tahun_ajaran || "");
+  const [semester, setSemester] = useState<"Ganjil" | "Genap">(initialData?.semester || "Ganjil");
+  const [fokus, setFokus] = useState<JenisBimbingan>(initialData?.fokus || "Pendampingan Akademik");
+  const [topik, setTopik] = useState(initialData?.topik || "");
+  const [tindakLanjut, setTindakLanjut] = useState(initialData?.tindak_lanjut || "");
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
   useEffect(() => {
+    if (initialData) {
+      setMode(initialData.siswa_id ? "siswa" : "kelompok");
+      setSiswaId(initialData.siswa_id ?? null);
+      setKelompok(initialData.kelompok || "");
+      setTanggal(initialData.tanggal);
+      setWaktu(initialData.waktu ? initialData.waktu.slice(0, 5) : "08:00");
+      setDurasiMenit(initialData.durasi_menit);
+      setTahunAjaran(initialData.tahun_ajaran);
+      setSemester(initialData.semester);
+      setFokus(initialData.fokus);
+      setTopik(initialData.topik);
+      setTindakLanjut(initialData.tindak_lanjut);
+      setErrors([]);
+      return;
+    }
+    setMode("kelompok");
+    setSiswaId(null);
+    setKelompok("");
+    setTanggal(localToday());
+    setWaktu("08:00");
+    setDurasiMenit(45);
+    setFokus("Pendampingan Akademik");
+    setTopik("");
+    setTindakLanjut("");
+    setErrors([]);
     api
       .get<PeriodeAktif>("/api/pengaturan/periode")
       .then((p) => {
@@ -48,9 +76,12 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
         const year = new Date().getFullYear();
         setTahunAjaran(`${year}/${year + 1}`);
       });
-  }, []);
+  }, [initialData]);
 
   const handleBankSelect = (item: BankCatatan) => {
+    if (FOKUS_OPTIONS.includes(item.kategori as JenisBimbingan)) {
+      setFokus(item.kategori as JenisBimbingan);
+    }
     setTopik(item.topik);
     setTindakLanjut(item.tindak_lanjut);
   };
@@ -80,18 +111,23 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
     setSubmitting(true);
 
     try {
-      await api.post("/api/jurnal", {
+      const payload = {
         tanggal,
         waktu: waktu.length === 5 ? `${waktu}:00` : waktu,
         tahun_ajaran: tahunAjaran,
         semester,
         siswa_id: currentSiswaId,
-        kelompok: currentKelompok,
+        kelompok: currentKelompok ? currentKelompok.trim() : null,
         fokus,
         topik: topik.trim(),
         tindak_lanjut: tindakLanjut.trim(),
         durasi_menit: durasiMenit,
-      });
+      };
+      if (isEdit && initialData?.id) {
+        await api.patch(`/api/jurnal/${initialData.id}`, payload);
+      } else {
+        await api.post("/api/jurnal", payload);
+      }
 
       if (onSuccess) onSuccess();
     } catch (err) {
@@ -109,7 +145,9 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
     <div className="w-full max-w-2xl bg-white border border-slate-100 rounded-3xl p-8 shadow-xl">
       <div className="flex items-center justify-between pb-5 border-b border-slate-100 mb-6">
         <div>
-          <h2 className="text-base font-black text-slate-900 tracking-tight">Form Jurnal Guru Wali</h2>
+          <h2 className="text-base font-black text-slate-900 tracking-tight">
+            {isEdit ? "Edit Jurnal Guru Wali" : "Form Jurnal Guru Wali"}
+          </h2>
           <p className="text-xs text-slate-400 font-medium">Catat kegiatan harian pendampingan kelompok atau siswa.</p>
         </div>
         <button
@@ -290,7 +328,7 @@ export function JurnalForm({ onSuccess, onCancel }: JurnalFormProps) {
             className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-6 py-2.5 rounded-2xl font-bold disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
           >
             <Check className="w-4 h-4" />
-            <span>{submitting ? "Menyimpan..." : "Simpan Jurnal"}</span>
+            <span>{submitting ? "Menyimpan..." : isEdit ? "Perbarui Jurnal" : "Simpan Jurnal"}</span>
           </button>
         </div>
       </form>

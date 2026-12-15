@@ -1,11 +1,17 @@
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import session
 from app.models import Guru, Sekolah, Siswa
-from app.services.excel_import import MAX_BYTES, ImportFileError, ParsedWorkbook, parse_workbook
+from app.services.excel_import import (
+    MAX_BYTES,
+    ImportFileError,
+    ParsedWorkbook,
+    build_siswa_template,
+    parse_workbook,
+)
 
 router = APIRouter(prefix="/api/impor", tags=["impor"])
 
@@ -53,6 +59,15 @@ async def _singleton(db: AsyncSession, model):
         row = model()
         db.add(row)
     return row
+
+
+@router.get("/template")
+async def download_template(_db: AsyncSession = Depends(session)) -> Response:
+    return Response(
+        content=build_siswa_template(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="template-impor-siswa.xlsx"'},
+    )
 
 
 @router.post("/preview", response_model=ImportPreview)

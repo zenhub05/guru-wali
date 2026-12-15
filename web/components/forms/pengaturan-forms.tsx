@@ -33,8 +33,11 @@ export function SekolahForm() {
       const res = await api.put<Sekolah>("/api/pengaturan/sekolah", data);
       setData(res);
       setMsg({ type: "success", text: "Data profil sekolah berhasil disimpan." });
-    } catch (err: any) {
-      setMsg({ type: "error", text: err.detail || "Gagal menyimpan data sekolah." });
+    } catch (err) {
+      setMsg({
+        type: "error",
+        text: err instanceof ApiError ? err.detail : "Gagal menyimpan data sekolah.",
+      });
     } finally {
       setSaving(false);
     }
@@ -137,8 +140,11 @@ export function GuruForm() {
       const res = await api.put<Guru>("/api/pengaturan/guru", data);
       setData(res);
       setMsg({ type: "success", text: "Data guru wali berhasil disimpan." });
-    } catch (err: any) {
-      setMsg({ type: "error", text: err.detail || "Gagal menyimpan data guru." });
+    } catch (err) {
+      setMsg({
+        type: "error",
+        text: err instanceof ApiError ? err.detail : "Gagal menyimpan data guru.",
+      });
     } finally {
       setSaving(false);
     }
@@ -226,8 +232,11 @@ export function PeriodeAktifForm() {
       setTahunAjaran(res.tahun_ajaran);
       setSemester(res.semester);
       setMsg({ type: "success", text: "Periode aktif berjalan berhasil diperbarui." });
-    } catch (err: any) {
-      setMsg({ type: "error", text: err.detail || "Gagal memperbarui periode." });
+    } catch (err) {
+      setMsg({
+        type: "error",
+        text: err instanceof ApiError ? err.detail : "Gagal memperbarui periode.",
+      });
     } finally {
       setSaving(false);
     }
@@ -290,12 +299,28 @@ export function PeriodeAktifForm() {
   );
 }
 
+interface ImportPreviewData {
+  sekolah: Record<string, string> | null;
+  guru: Record<string, string> | null;
+  siswa_valid: number;
+  siswa_skip: number;
+  errors: { baris: number; pesan: string }[];
+  sample: { nis: string; nama: string; kelas: string }[];
+}
+
+interface ImportCommitResult {
+  sekolah_updated: boolean;
+  guru_updated: boolean;
+  siswa_created: number;
+  siswa_updated: number;
+}
+
 export function ImportExcelForm() {
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  const [preview, setPreview] = useState<any | null>(null);
+  const [preview, setPreview] = useState<ImportPreviewData | null>(null);
   const [committing, setCommitting] = useState(false);
-  const [commitResult, setCommitResult] = useState<any | null>(null);
+  const [commitResult, setCommitResult] = useState<ImportCommitResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -311,10 +336,10 @@ export function ImportExcelForm() {
     formData.append("file", selected);
 
     try {
-      const data = await api.post<any>("/api/impor/preview", formData);
+      const data = await api.post<ImportPreviewData>("/api/impor/preview", formData);
       setPreview(data);
-    } catch (err: any) {
-      setError(err.detail || "Gagal membaca berkas Excel.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : "Gagal membaca berkas Excel.");
     } finally {
       setLoading(false);
     }
@@ -329,11 +354,11 @@ export function ImportExcelForm() {
     formData.append("file", file);
 
     try {
-      const res = await api.post<any>("/api/impor/commit", formData);
+      const res = await api.post<ImportCommitResult>("/api/impor/commit", formData);
       setCommitResult(res);
       setPreview(null);
-    } catch (err: any) {
-      setError(err.detail || "Gagal menerapkan impor.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : "Gagal menerapkan impor.");
     } finally {
       setCommitting(false);
     }
@@ -402,7 +427,7 @@ export function ImportExcelForm() {
             <div>
               <span className="text-slate-400 font-medium block">Guru Wali:</span>
               <strong className="text-slate-900 font-bold">
-                {preview.guru?.nama_guru || "Tidak ada perubahan"}
+                {preview.guru?.nama || "Tidak ada perubahan"}
               </strong>
             </div>
           </div>
@@ -410,7 +435,7 @@ export function ImportExcelForm() {
           {preview.errors && preview.errors.length > 0 && (
             <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl text-amber-800 text-[11px] space-y-1">
               <strong className="font-bold">Peringatan Baris Dilewati:</strong>
-              {preview.errors.map((err: any, idx: number) => (
+              {preview.errors.map((err, idx) => (
                 <div key={idx}>
                   Baris {err.baris}: {err.pesan}
                 </div>

@@ -23,6 +23,7 @@ venv/
 *.pdf
 !docs/**/*.pdf
 pgdata/
+api/uploads/
 
 # superpowers scratch
 .superpowers/

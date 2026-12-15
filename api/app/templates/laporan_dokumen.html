@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}Jurnal Guru Wali — Dokumen Lengkap{% endblock %}
+{% block body %}
+<style>
+  @page { size: A4 landscape; margin: 1.8cm; }
+  @page cover { size: A4 portrait; margin: 0; }
+  .cover {
+    page: cover;
+    page-break-after: always;
+    position: relative;
+    width: 21cm;
+    height: 29.7cm;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: "Times New Roman", Times, serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    width: 21cm;
+    height: 29.7cm;
+    object-fit: fill;
+    z-index: 0;
+  }
+  .cover-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.45cm 1.8cm 3.2cm 1.8cm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .cover-logos {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cover-logos-left {
+    display: flex;
+    align-items: center;
+    gap: 0.35cm;
+    margin-left: -1.1cm;
+  }
+  .cover-logo-merdeka { height: 2.1cm; width: auto; object-fit: contain; }
+  .cover-logo-tutwuri { height: 1.75cm; width: auto; object-fit: contain; }
+  .cover-logo-smk { height: 2.25cm; width: auto; object-fit: contain; }
+  .cover-head {
+    margin-top: 2.2cm;
+    text-align: center;
+  }
+  .cover-title {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 46pt;
+    font-weight: bold;
+    line-height: 1.12;
+    color: #093358;
+    margin: 0;
+    letter-spacing: 0.5pt;
+  }
+  .cover-sub {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 20pt;
+    font-weight: normal;
+    color: #4E4E4E;
+    margin-top: 0.45cm;
+    line-height: 1.3;
+  }
+  .cover-period {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 20pt;
+    font-weight: normal;
+    color: #4E4E4E;
+    margin-top: 0.1cm;
+    line-height: 1.3;
+  }
+  .cover-books-wrap {
+    margin-top: 1.2cm;
+    display: flex;
+    justify-content: center;
+  }
+  .cover-books {
+    width: 7.4cm;
+    height: auto;
+    object-fit: contain;
+  }
+  .cover-author {
+    margin-top: auto;
+    margin-bottom: 1.6cm;
+    text-align: center;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 16.5pt;
+    color: #2F2F33;
+    line-height: 1.45;
+  }
+  .cover-author-label {
+    margin-bottom: 0.25cm;
+  }
+  .cover-author-table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .cover-author-table td {
+    padding: 0 4pt;
+    border: none;
+    vertical-align: top;
+    font-size: 16.5pt;
+    color: #2F2F33;
+  }
+  .lampiran-judul { font-size: 12pt; font-weight: bold; margin: 0 0 8pt; text-transform: uppercase; }
+  .sub-judul { font-size: 11pt; font-weight: bold; margin: 12pt 0 6pt; }
+  .foto-grid-kelompok { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12pt; margin-top: 10pt; }
+  .foto-grid-individu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10pt; margin-top: 10pt; }
+  .foto-card { border: 1px solid #cbd5e1; padding: 6pt; text-align: center; page-break-inside: avoid; }
+  .foto-card img { width: 100%; object-fit: cover; display: block; border-radius: 2pt; }
+  .foto-grid-kelompok .foto-card img { height: 7.2cm; }
+  .foto-grid-individu .foto-card img { height: 4.5cm; }
+  .foto-caption { font-size: 9pt; margin-top: 4pt; color: #1e293b; }
+</style>
+
+<!-- HALAMAN 1: COVER (Desain Jurnal.docx) -->
+<section class="cover">
+  {% if cover and cover.bg_svg_uri %}
+    <img class="cover-bg" src="{{ cover.bg_svg_uri }}" alt="">
+  {% endif %}
+  <div class="cover-content">
+    <div class="cover-logos">
+      <div class="cover-logos-left">
+        {% if cover and cover.merdeka_uri %}
+          <img class="cover-logo-merdeka" src="{{ cover.merdeka_uri }}" alt="Merdeka Mengajar">
+        {% endif %}
+        {% if cover and cover.tut_wuri_uri %}
+          <img class="cover-logo-tutwuri" src="{{ cover.tut_wuri_uri }}" alt="Tut Wuri Handayani">
+        {% endif %}
+      </div>
+      {% if cover and cover.logo_smk_uri %}
+        <img class="cover-logo-smk" src="{{ cover.logo_smk_uri }}" alt="SMK Negeri 1 Jogonalan">
+      {% endif %}
+    </div>
+
+    <div class="cover-head">
+      <div class="cover-title">JURNAL<br>GURU WALI</div>
+      {% set cover_sub = subjudul or ("Semester " ~ semester_label if semester_label else "") %}
+      {% if cover_sub %}<div class="cover-sub">{{ cover_sub }}</div>{% endif %}
+      {% if tahun_ajaran_label %}
+        <div class="cover-period">Tahun Ajaran {{ tahun_ajaran_label }}</div>
+      {% elif periode %}
+        <div class="cover-period">Tahun Ajaran {{ periode }}</div>
+      {% endif %}
+    </div>
+
+    {% if cover and cover.books_uri %}
+      <div class="cover-books-wrap">
+        <img class="cover-books" src="{{ cover.books_uri }}" alt="">
+      </div>
+    {% endif %}
+
+    <div class="cover-author">
+      <div class="cover-author-label">Disusun oleh :</div>
+      <table class="cover-author-table">
+        <tr><td>Nama</td><td>: {{ guru.nama or "...................................." }}</td></tr>
+        <tr><td>NIP</td><td>: {{ guru.nip or "...................................." }}</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- HALAMAN 2: LAMPIRAN A — IDENTITAS MURID DAMPINGAN -->
+<section class="halaman">
+  <div class="lampiran-judul">LAMPIRAN A : IDENTITAS MURID DAMPINGAN</div>
+  <table class="data">
+    <colgroup>
+      <col style="width:6%"><col style="width:28%"><col style="width:14%">
+      <col style="width:14%"><col style="width:14%"><col style="width:24%">
+    </colgroup>
+    <thead><tr>
+      <th>No.</th><th>Nama Murid</th><th>NIS / NISN</th><th>Kelas</th>
+      <th>Jumlah Bimbingan</th><th>Status Terakhir</th>
+    </tr></thead>
+    <tbody>
+    {% for s in siswa_list %}
+      <tr>
+        <td class="tengah">{{ loop.index }}</td>
+        <td>{{ s.nama }}</td>
+        <td class="tengah">{{ s.nis }}</td>
+        <td class="tengah">{{ s.kelas }}</td>
+        <td class="tengah">{{ s.jumlah_bimbingan }}</td>
+        <td class="tengah">{{ s.status_terakhir or "Belum Dibimbing" }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="kosong">Belum ada data siswa aktif.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<!-- HALAMAN 3: LAMPIRAN B — FORMAT PELAPORAN SEMESTER GURU WALI -->
+<section class="halaman">
+  <div class="lampiran-judul">LAMPIRAN B : FORMAT PELAPORAN SEMESTER GURU WALI</div>
+  <table class="kv" style="margin-bottom:10pt">
+    <tr><td>Nama Guru Wali</td><td>: {{ guru.nama }}</td></tr>
+    <tr><td>Kelas / Murid Dampingan</td><td>: {{ kelas_label or "-" }}</td></tr>
+    <tr><td>Semester</td><td>: {{ semester_label or "Semua" }}</td></tr>
+    <tr><td>Tahun Ajaran</td><td>: {{ tahun_ajaran_label or "Semua" }}</td></tr>
+  </table>
+
+  <div class="sub-judul">1. Rekapitulasi Pertemuan</div>
+  <table class="data" style="margin-bottom:12pt">
+    <colgroup><col style="width:22%"><col style="width:20%"><col style="width:38%"><col style="width:20%"></colgroup>
+    <thead><tr>
+      <th>Bulan</th><th>Jumlah Pertemuan</th><th>Format (Individu / Kelompok)</th><th>Total Siswa Terlibat</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rekap_bulanan %}
+      <tr>
+        <td>{{ r.bulan }}</td>
+        <td class="tengah">{{ r.jumlah }}x</td>
+        <td class="tengah">{{ r.format }}</td>
+        <td class="tengah">{{ r.siswa_terlibat }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="kosong">Belum ada rekap pertemuan pada periode ini.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="sub-judul">2. Rincian Catatan Bimbingan</div>
+  <table class="data">
+    <colgroup>
+      <col style="width:5%"><col style="width:11%"><col style="width:16%"><col style="width:10%">
+      <col style="width:15%"><col style="width:20%"><col style="width:14%"><col style="width:9%">
+    </colgroup>
+    <thead><tr>
+      <th>No</th><th>Tanggal</th><th>Nama Siswa</th><th>Kelas</th>
+      <th>Jenis Bimbingan</th><th>Catatan</th><th>Tindak Lanjut</th><th>Status</th>
+    </tr></thead>
+    <tbody>
+    {% for b in bimbingan_rows %}
+      <tr>
+        <td class="tengah">{{ loop.index }}</td>
+        <td class="tengah">{{ b.tanggal }}</td>
+        <td>{{ b.nama_siswa }}</td>
+        <td class="tengah">{{ b.kelas }}</td>
+        <td>{{ b.jenis }}</td>
+        <td>{{ b.catatan }}</td>
+        <td>{{ b.tindak_lanjut }}</td>
+        <td class="tengah">{{ b.status }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="kosong">Belum ada catatan bimbingan pada periode ini.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% include "_ttd.html" %}
+</section>
+
+<!-- HALAMAN 4: DOKUMENTASI FOTO BIMBINGAN -->
+<section class="halaman">
+  <div class="lampiran-judul">DOKUMENTASI BIMBINGAN DAN PENDAMPINGAN KELOMPOK</div>
+  {% if foto_kelompok %}
+    <div class="foto-grid-kelompok">
+      {% for f in foto_kelompok %}
+        <div class="foto-card">
+          <img src="{{ f.uri }}" alt="{{ f.caption }}">
+          {% if f.caption %}<div class="foto-caption">{{ f.caption }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="kosong">Belum ada foto bimbingan kelompok pada periode ini.</p>
+  {% endif %}
+
+  <div class="lampiran-judul" style="margin-top:18pt">DOKUMENTASI BIMBINGAN DAN PENDAMPINGAN INDIVIDU</div>
+  {% if foto_individu %}
+    <div class="foto-grid-individu">
+      {% for f in foto_individu %}
+        <div class="foto-card">
+          <img src="{{ f.uri }}" alt="{{ f.caption }}">
+          {% if f.caption %}<div class="foto-caption">{{ f.caption }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="kosong">Belum ada foto bimbingan individu pada periode ini.</p>
+  {% endif %}
+</section>
+{% endblock %}

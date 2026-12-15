@@ -85,3 +85,22 @@ def test_month_range_handles_december():
 
     assert month_range("2026-12") == (date(2026, 12, 1), date(2027, 1, 1))
     assert month_range("2026-01") == (date(2026, 1, 1), date(2026, 2, 1))
+
+
+async def test_patch_switches_siswa_and_kelompok_and_rejects_both_null(client):
+    sid = await make_siswa(client, nama="Ana")
+    jid = (await client.post("/api/jurnal", json={**BASE, "siswa_id": sid})).json()["id"]
+
+    r1 = await client.patch(f"/api/jurnal/{jid}", json={"siswa_id": None, "kelompok": "XI RPL 1"})
+    assert r1.status_code == 200
+    assert r1.json()["siswa_id"] is None
+    assert r1.json()["nama_siswa"] is None
+    assert r1.json()["kelompok"] == "XI RPL 1"
+
+    r2 = await client.patch(f"/api/jurnal/{jid}", json={"siswa_id": sid, "kelompok": None})
+    assert r2.status_code == 200
+    assert r2.json()["siswa_id"] == sid
+    assert r2.json()["kelompok"] is None
+
+    r3 = await client.patch(f"/api/jurnal/{jid}", json={"siswa_id": None, "kelompok": None})
+    assert r3.status_code == 422

@@ -7,12 +7,31 @@ bergeser tidak membuat data salah tempat. Header siswa dicari dari teks `NIS` +
 
 from dataclasses import dataclass, field
 from io import BytesIO
+import zipfile
 
 import openpyxl
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils.exceptions import InvalidFileException
 
 SHEET = "DATA BASE"
 MAX_BYTES = 5 * 1024 * 1024
+MAX_UNCOMPRESSED_BYTES = 50 * 1024 * 1024
+
+SEKOLAH_MAX = {
+    "nama_sekolah": 200,
+    "npsn": 30,
+    "alamat": 300,
+    "kode_pos": 10,
+    "desa": 100,
+    "kecamatan": 100,
+    "kabupaten": 100,
+    "provinsi": 100,
+    "email": 120,
+    "nama_kepala_sekolah": 200,
+    "nip_kepala_sekolah": 40,
+}
+GURU_MAX = {"nama": 200, "nip": 40, "email": 120, "hp": 40}
+SISWA_MAX = {"nis": 30, "nama": 200, "kelas": 50}
 
 SEKOLAH_LABELS = {
     "nama sekolah": "nama_sekolah",
@@ -64,7 +83,13 @@ def _value_right_of(row: tuple, col: int) -> str:
     return ""
 
 
-def _section(rows: list[tuple], start_label: str, stop_label: str | None, labels: dict) -> dict[str, str]:
+def _section(
+    rows: list[tuple],
+    start_label: str,
+    stop_label: str | None,
+    labels: dict,
+    limits: dict[str, int] | None = None,
+) -> dict[str, str]:
     out: dict[str, str] = {}
     inside = False
     for row in rows:
@@ -75,7 +100,11 @@ def _section(rows: list[tuple], start_label: str, stop_label: str | None, labels
             elif stop_label and key == stop_label:
                 inside = False
             elif inside and key in labels and labels[key] not in out:
-                out[labels[key]] = _value_right_of(row, col)
+                field_name = labels[key]
+                val = _value_right_of(row, col)
+                if limits and field_name in limits:
+                    val = val[: limits[field_name]]
+                out[field_name] = val
     return {k: v for k, v in out.items() if v}
 
 
@@ -84,6 +113,12 @@ def load_rows(data: bytes) -> list[tuple]:
         raise ImportFileError("Ukuran file melebihi 5 MB")
     if not data.startswith(b"PK"):
         raise ImportFileError("File bukan .xlsx yang valid")
+    try:
+        with zipfile.ZipFile(BytesIO(data)) as zf:
+            if sum(info.file_size for info in zf.infolist()) > MAX_UNCOMPRESSED_BYTES:
+                raise ImportFileError("Ukuran isi file Excel terlalu besar")
+    except zipfile.BadZipFile as exc:
+        raise ImportFileError("File bukan .xlsx yang valid") from exc
     try:
         wb = openpyxl.load_workbook(BytesIO(data), read_only=True, data_only=True)
     except (InvalidFileException, KeyError, OSError, ValueError) as exc:
@@ -98,8 +133,8 @@ def load_rows(data: bytes) -> list[tuple]:
 
 def parse_workbook(data: bytes) -> ParsedWorkbook:
     rows = load_rows(data)
-    sekolah = _section(rows, "data sekolah", "data guru wali", SEKOLAH_LABELS)
-    guru = _section(rows, "data guru wali", None, GURU_LABELS)
+    sekolah = _section(rows, "data sekolah", "data guru wali", SEKOLAH_LABELS, SEKOLAH_MAX)
+    guru = _section(rows, "data guru wali", None, GURU_LABELS, GURU_MAX)
     result = ParsedWorkbook(sekolah=sekolah or None, guru=guru or None)
 
     header = None
@@ -133,6 +168,15 @@ def parse_workbook(data: bytes) -> ParsedWorkbook:
         if not kelas:
             result.errors.append({"baris": excel_row, "pesan": f"Kelas kosong untuk NIS {nis}"})
             continue
+        if len(nis) > SISWA_MAX["nis"]:
+            result.errors.append({"baris": excel_row, "pesan": f"NIS melebihi {SISWA_MAX['nis']} karakter"})
+            continue
+        if len(nama) > SISWA_MAX["nama"]:
+            result.errors.append({"baris": excel_row, "pesan": f"Nama siswa melebihi {SISWA_MAX['nama']} karakter"})
+            continue
+        if len(kelas) > SISWA_MAX["kelas"]:
+            result.errors.append({"baris": excel_row, "pesan": f"Kelas melebihi {SISWA_MAX['kelas']} karakter"})
+            continue
         if nis in seen:
             result.errors.append({"baris": excel_row, "pesan": f"NIS {nis} muncul lebih dari sekali"})
             continue
@@ -142,3 +186,42 @@ def parse_workbook(data: bytes) -> ParsedWorkbook:
     if not result.siswa:
         result.errors.insert(0, {"baris": 0, "pesan": "0 baris siswa ditemukan di sheet DATA BASE"})
     return result
+
+
+def build_siswa_template(rows: int = 36) -> bytes:
+    """Bangun template Excel impor siswa sesuai kolom UI Data Siswa dan tabel `siswa`."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = SHEET
+
+    headers = ["NO", "NIS", "NAMA SISWA", "KELAS"]
+    widths = {"A": 6, "B": 18, "C": 36, "D": 18}
+    thin = Side(style="thin", color="CBD5E1")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    header_fill = PatternFill(start_color="EDE9FE", end_color="EDE9FE", fill_type="solid")
+    header_font = Font(bold=True, color="1E1B4B")
+
+    ws.append(headers)
+    for col_idx, col_letter in enumerate(("A", "B", "C", "D"), start=1):
+        cell = ws.cell(row=1, column=col_idx)
+        cell.font = header_font
+        cell.fill = header_fill
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = border
+        ws.column_dimensions[col_letter].width = widths[col_letter]
+    ws.row_dimensions[1].height = 24
+
+    for idx in range(1, rows + 1):
+        r = idx + 1
+        no_cell = ws.cell(row=r, column=1, value=idx)
+        no_cell.alignment = Alignment(horizontal="center", vertical="center")
+        no_cell.border = border
+        for col_idx in (2, 3, 4):
+            c = ws.cell(row=r, column=col_idx)
+            c.number_format = "@"
+            c.border = border
+
+    ws.freeze_panes = "A2"
+    buf = BytesIO()
+    wb.save(buf)
+    return buf.getvalue()

@@ -23,6 +23,9 @@ export function validateBimbingan(input: BimbinganInput): string[] {
   if (!text.trim()) {
     errors.push("Catatan bimbingan wajib diisi");
   }
+  if (!input.tindak_lanjut || !input.tindak_lanjut.trim()) {
+    errors.push("Tindak lanjut wajib diisi");
+  }
   if (!input.status || !input.status.trim()) {
     errors.push("Status bimbingan wajib dipilih");
   }

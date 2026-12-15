@@ -9,105 +9,94 @@ interface StatusBarProps {
 
 export function StatusBarChart({ data, belumDibimbing = 0 }: StatusBarProps) {
   const categories = [
-    { label: "Baik", count: data["Baik"] || 0, color: "#10b981", dotBg: "bg-emerald-500", text: "text-emerald-700" },
-    { label: "Perlu Perhatian", count: data["Perlu Perhatian"] || 0, color: "#f59e0b", dotBg: "bg-amber-500", text: "text-amber-700" },
-    { label: "Butuh Bantuan", count: data["Butuh Bantuan"] || 0, color: "#f43f5e", dotBg: "bg-rose-500", text: "text-rose-700" },
-    { label: "Belum Dibimbing", count: belumDibimbing, color: "#94a3b8", dotBg: "bg-slate-400", text: "text-slate-600" },
+    { label: "Baik", count: data["Baik"] || 0, color: "#22d3ee", barClass: "border-l-[#22d3ee]" },
+    { label: "Perlu Perhatian", count: data["Perlu Perhatian"] || 0, color: "#4ade80", barClass: "border-l-[#4ade80]" },
+    { label: "Butuh Bantuan", count: data["Butuh Bantuan"] || 0, color: "#e879f9", barClass: "border-l-[#e879f9]" },
+    { label: "Belum Dibimbing", count: belumDibimbing, color: "#6366f1", barClass: "border-l-[#6366f1]" },
   ];
 
   const total = categories.reduce((acc, c) => acc + c.count, 0);
 
-  // Dominant category (or Baik)
-  const baikCount = data["Baik"] || 0;
-  const baikPct = total > 0 ? Math.round((baikCount / total) * 100) : 0;
-
-  // SVG Donut calculation
-  const size = 150;
-  const strokeWidth = 20;
+  const size = 148;
+  const strokeWidth = 14;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
 
   let currentAngle = 0;
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900 tracking-tight">Kondisi Siswa</h3>
-          <p className="text-[11px] font-medium text-slate-400 mt-0.5">Proporsi status perkembangan peserta didik</p>
+    <div className="dash-card-teal rounded-2xl p-5 flex flex-col justify-between h-full">
+      {/* Neon Multi-Color Donut (matches dash.jpg Management left card) */}
+      <div className="relative flex items-center justify-center my-1">
+        <svg width={size} height={size} className="transform -rotate-90 drop-shadow-[0_0_14px_rgba(34,211,238,0.28)]">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius - 10}
+            fill="rgba(5, 42, 56, 0.55)"
+            stroke="rgba(125, 226, 240, 0.16)"
+            strokeWidth="1"
+          />
+          {total === 0 ? (
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke="rgba(125, 226, 240, 0.16)"
+              strokeWidth={strokeWidth}
+            />
+          ) : (
+            categories.map((cat) => {
+              const segLen = (cat.count / total) * circumference;
+              const strokeDasharray = `${segLen} ${circumference}`;
+              const strokeDashoffset = -currentAngle;
+              currentAngle += segLen;
+
+              if (cat.count === 0) return null;
+
+              return (
+                <circle
+                  key={cat.label}
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={radius}
+                  fill="none"
+                  stroke={cat.color}
+                  strokeWidth={strokeWidth}
+                  strokeDasharray={strokeDasharray}
+                  strokeDashoffset={strokeDashoffset}
+                  className="transition-all duration-500"
+                />
+              );
+            })
+          )}
+        </svg>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+          <span className="text-[11px] font-bold text-cyan-100 leading-tight">Kondisi</span>
+          <span className="text-[11px] font-bold text-[#67f3d5] leading-tight">Siswa</span>
+          <span className="text-[10px] font-mono text-cyan-200/70 mt-0.5">{total} Total</span>
         </div>
-        <span className="text-xs font-semibold text-slate-400 font-mono">{total} Siswa</span>
       </div>
 
-      <div className="grid grid-cols-2 items-center gap-4">
-        {/* Left: Status legend table (persis gaya Share of Voice di video) */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 uppercase tracking-wider pb-1 border-b border-slate-100">
-            <span>Status</span>
-            <span>Jumlah</span>
-          </div>
-          {categories.map((cat, idx) => (
-            <div key={cat.label} className="flex items-center justify-between text-xs py-0.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[10px] font-bold text-slate-300 w-3">{idx + 1}</span>
-                <span className={`w-2 h-2 rounded-full shrink-0 ${cat.dotBg}`} />
-                <span className="text-slate-700 font-medium truncate text-[11px]">
-                  {cat.label}
-                </span>
+      {/* 2x2 Colored-Left-Border Legend Tiles (matches dash.jpg 40%/30%/20%/10% grid) */}
+      <div className="grid grid-cols-2 gap-2.5 mt-4">
+        {categories.map((cat) => {
+          const pct = total > 0 ? Math.round((cat.count / total) * 100) : 0;
+          return (
+            <div
+              key={cat.label}
+              className={`rounded-lg bg-[#063242]/55 border border-cyan-200/10 border-l-4 ${cat.barClass} px-2.5 py-2`}
+            >
+              <div className="flex items-baseline justify-between gap-1">
+                <span className="text-xs font-black text-white font-mono">{pct}%</span>
+                <span className="text-[10px] font-mono text-cyan-200/70">{cat.count}</span>
               </div>
-              <span className={`font-bold font-mono text-[11px] ml-2 ${cat.text}`}>{cat.count}</span>
+              <div className="text-[10px] font-medium text-cyan-100/75 truncate mt-0.5">{cat.label}</div>
             </div>
-          ))}
-        </div>
-
-        {/* Right: Segmented Donut Ring */}
-        <div className="relative flex items-center justify-center shrink-0">
-          <svg width={size} height={size} className="transform -rotate-90">
-            {total === 0 ? (
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={radius}
-                fill="none"
-                stroke="#f1f5f9"
-                strokeWidth={strokeWidth}
-              />
-            ) : (
-              categories.map((cat) => {
-                const strokeDasharray = `${(cat.count / total) * circumference} ${circumference}`;
-                const strokeDashoffset = -currentAngle;
-                currentAngle += (cat.count / total) * circumference;
-
-                if (cat.count === 0) return null;
-
-                return (
-                  <circle
-                    key={cat.label}
-                    cx={size / 2}
-                    cy={size / 2}
-                    r={radius}
-                    fill="none"
-                    stroke={cat.color}
-                    strokeWidth={strokeWidth}
-                    strokeDasharray={strokeDasharray}
-                    strokeDashoffset={strokeDashoffset}
-                    className="transition-all duration-500"
-                  />
-                );
-              })
-            )}
-          </svg>
-
-          {/* Center text in donut hole */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-            <span className="text-2xl font-black tracking-tight text-emerald-600 leading-none">
-              {baikPct}%
-            </span>
-            <span className="text-[10px] font-semibold text-slate-400 truncate max-w-[70px] mt-1">
-              Status Baik
-            </span>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </div>
   );

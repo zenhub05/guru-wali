@@ -55,3 +55,77 @@ async def test_get_patch_delete(client):
 
 async def test_get_missing_returns_404(client):
     assert (await client.get("/api/siswa/9999")).status_code == 404
+
+
+async def test_delete_siswa_with_jurnal_soft_deletes(client):
+    sid = (
+        await client.post("/api/siswa", json={"nis": "801", "nama": "Rani", "kelas": "XI RPL 1"})
+    ).json()["id"]
+    jr = await client.post(
+        "/api/jurnal",
+        json={
+            "tanggal": "2026-10-20",
+            "waktu": "08:00",
+            "siswa_id": sid,
+            "fokus": "Pendampingan Akademik",
+            "topik": "Diskusi",
+            "tindak_lanjut": "Pantau",
+            "durasi_menit": 30,
+        },
+    )
+    assert jr.status_code == 201
+    assert (await client.delete(f"/api/siswa/{sid}")).status_code == 204
+    assert (await client.get("/api/siswa")).json()["total"] == 0
+    jlist = (await client.get("/api/jurnal")).json()
+    assert jlist["total"] == 1
+    assert jlist["items"][0]["nama_siswa"] == "Rani"
+
+
+async def test_recreate_soft_deleted_nis_reactivates(client):
+    sid = (
+        await client.post("/api/siswa", json={"nis": "802", "nama": "Lama", "kelas": "X RPL 1"})
+    ).json()["id"]
+    await client.post(
+        "/api/bimbingan",
+        json={
+            "siswa_id": sid,
+            "tanggal": "2026-10-01",
+            "jenis": "Pendampingan Akademik",
+            "catatan": "c",
+            "tindak_lanjut": "t",
+            "status": "Baik",
+        },
+    )
+    assert (await client.delete(f"/api/siswa/{sid}")).status_code == 204
+    r = await client.post("/api/siswa", json={"nis": "802", "nama": "Baru", "kelas": "XI RPL 1"})
+    assert r.status_code == 201
+    body = r.json()
+    assert body["id"] == sid
+    assert body["aktif"] is True
+    assert body["nama"] == "Baru"
+    assert body["jumlah_bimbingan"] == 1
+
+
+async def test_siswa_out_includes_tanggal_terakhir(client):
+    sid = (
+        await client.post("/api/siswa", json={"nis": "803", "nama": "Dina", "kelas": "XI RPL 1"})
+    ).json()["id"]
+    assert (await client.get("/api/siswa")).json()["items"][0]["tanggal_terakhir"] is None
+    await client.post(
+        "/api/bimbingan",
+        json={
+            "siswa_id": sid,
+            "tanggal": "2026-10-12",
+            "jenis": "Pendampingan Akademik",
+            "catatan": "c",
+            "tindak_lanjut": "t",
+            "status": "Baik",
+        },
+    )
+    assert (await client.get("/api/siswa")).json()["items"][0]["tanggal_terakhir"] == "2026-10-12"
+    assert (await client.get(f"/api/siswa/{sid}")).json()["tanggal_terakhir"] == "2026-10-12"
+
+
+async def test_overlong_nis_returns_422(client):
+    r = await client.post("/api/siswa", json={"nis": "1" * 31, "nama": "A", "kelas": "XI"})
+    assert r.status_code == 422

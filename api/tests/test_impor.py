@@ -130,3 +130,55 @@ async def test_commit_real_template_saves_school_only(client):
     assert r["sekolah_updated"] is True and r["siswa_created"] == 0
     assert r["guru_updated"] is False  # data guru di template masih kosong
     assert (await client.get("/api/pengaturan/sekolah")).json()["kecamatan"] == "Jogonalan"
+
+
+async def test_download_template_roundtrips(client):
+    r = await client.get("/api/impor/template")
+    assert r.status_code == 200
+    assert r.headers["content-disposition"].startswith("attachment")
+    wb = openpyxl.load_workbook(BytesIO(r.content))
+    assert wb.sheetnames == ["DATA BASE"]
+    ws = wb["DATA BASE"]
+    assert [c.value for c in ws[1]] == ["NO", "NIS", "NAMA SISWA", "KELAS"]
+    assert ws["A1"].font.bold
+    assert ws.freeze_panes == "A2"
+    assert ws["A2"].value == 1 and ws["A37"].value == 36
+    assert ws["B2"].number_format == "@"
+    # header ditemukan oleh parser import
+    p = (await client.post("/api/impor/preview", files=upload(r.content, name="template.xlsx"))).json()
+    assert p["siswa_valid"] == 0 and p["siswa_skip"] == 36
+
+    # isi 1 baris di template lalu commit ke DB
+    ws["B2"], ws["C2"], ws["D2"] = "00123", "Budi Santoso", "XI RPL 1"
+    filled = BytesIO()
+    wb.save(filled)
+    res = await client.post("/api/impor/commit", files=upload(filled.getvalue(), name="isi.xlsx"))
+    assert res.status_code == 200
+    assert res.json()["siswa_created"] == 1
+    siswa = (await client.get("/api/siswa")).json()["items"][0]
+    assert siswa["nis"] == "00123" and siswa["nama"] == "Budi Santoso" and siswa["kelas"] == "XI RPL 1"
+
+
+async def test_template_requires_auth(client_anon):
+    assert (await client_anon.get("/api/impor/template")).status_code == 401
+
+
+async def test_zip_bomb_uncompressed_limit_rejected(client, monkeypatch):
+    from app.services import excel_import
+
+    monkeypatch.setattr(excel_import, "MAX_UNCOMPRESSED_BYTES", 100)
+    r = await client.post("/api/impor/preview", files=upload(build_xlsx()))
+    assert r.status_code == 422
+    assert "terlalu besar" in r.json()["detail"].lower()
+
+
+async def test_overlong_fields_flagged_in_preview_not_500_on_commit(client):
+    data = build_xlsx([("1" * 35, "Ana", "XI RPL 1"), ("1002", "Budi", "K" * 60)])
+    p = await client.post("/api/impor/preview", files=upload(data))
+    assert p.status_code == 200
+    body = p.json()
+    assert body["siswa_valid"] == 0
+    assert len(body["errors"]) >= 2
+    c = await client.post("/api/impor/commit", files=upload(data))
+    assert c.status_code == 200
+    assert c.json()["siswa_created"] == 0

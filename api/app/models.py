@@ -16,7 +16,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
-from app.enums import JENIS_VALUES, SEMESTER_VALUES, STATUS_VALUES
+from app.enums import JENIS_VALUES, KATEGORI_FOTO_VALUES, SEMESTER_VALUES, STATUS_VALUES
 
 
 def _in_list(column: str, values: list[str]) -> str:
@@ -79,6 +79,7 @@ class Siswa(Base):
 
     bimbingan: Mapped[list["Bimbingan"]] = relationship(back_populates="siswa")
     jurnal: Mapped[list["Jurnal"]] = relationship(back_populates="siswa")
+    foto: Mapped[list["FotoBimbingan"]] = relationship(back_populates="siswa")
 
 
 class Bimbingan(Base):
@@ -157,4 +158,29 @@ class BankCatatan(Base):
 
     __table_args__ = (
         CheckConstraint(_in_list("kategori", JENIS_VALUES), name="ck_bank_kategori"),
+    )
+
+
+class FotoBimbingan(Base):
+    __tablename__ = "foto_bimbingan"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kategori: Mapped[str] = mapped_column(String(20), index=True)
+    siswa_id: Mapped[int | None] = mapped_column(
+        ForeignKey("siswa.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    tahun_ajaran: Mapped[str] = mapped_column(String(9))
+    semester: Mapped[str] = mapped_column(String(10))
+    keterangan: Mapped[str] = mapped_column(String(300), default="")
+    file_path: Mapped[str] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    siswa: Mapped[Siswa | None] = relationship(back_populates="foto")
+
+    __table_args__ = (
+        CheckConstraint(_in_list("kategori", KATEGORI_FOTO_VALUES), name="ck_foto_kategori"),
+        CheckConstraint(_in_list("semester", SEMESTER_VALUES), name="ck_foto_semester"),
+        Index("ix_foto_periode", "tahun_ajaran", "semester"),
     )

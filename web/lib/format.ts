@@ -1,5 +1,9 @@
 import { StatusBimbingan } from "./types";
 
+export function localToday(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
+}
+
 export function formatDate(dateString?: string | null): string {
   if (!dateString) return "-";
   try {

@@ -103,3 +103,66 @@ async def test_missing_browser_returns_clear_500(client, profil, monkeypatch):
     r = await client.get(f"/api/laporan/siswa/{sid}.pdf")
     assert r.status_code == 500
     assert r.json()["detail"] == "Browser untuk PDF tidak ditemukan"
+
+
+def test_falls_back_to_second_browser_when_first_writes_no_pdf(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from app.config import settings
+    from app.services import pdf_report
+
+    bad_edge = tmp_path / "msedge.exe"
+    good_chrome = tmp_path / "chrome.exe"
+    bad_edge.write_bytes(b"x")
+    good_chrome.write_bytes(b"x")
+
+    monkeypatch.setattr(settings, "browser_path", "")
+    monkeypatch.setattr(pdf_report, "_CANDIDATES", [str(bad_edge), str(good_chrome)])
+
+    def fake_run(cmd, **_kwargs):
+        if cmd[0] == str(good_chrome):
+            for arg in cmd:
+                if arg.startswith("--print-to-pdf="):
+                    out_path = arg.split("=", 1)[1]
+                    with open(out_path, "wb") as f:
+                        f.write(b"%PDF-1.4\n%%EOF")
+        return SimpleNamespace(returncode=0, stdout=b"", stderr=b"")
+
+    monkeypatch.setattr(pdf_report.subprocess, "run", fake_run)
+    assert pdf_report._print_to_pdf("<h1>Hi</h1>") == b"%PDF-1.4\n%%EOF"
+
+
+def test_filename_sanitizes_quotes_crlf_and_slashes():
+    from app.routers.laporan import _filename
+
+    name = _filename("guru-wali", '2026"\r\nX: 1', "Ganjil/Genap", "xlsx")
+    assert '"' not in name
+    assert "\r" not in name
+    assert "\n" not in name
+    assert "/" not in name
+
+
+@needs_browser
+async def test_jurnal_pdf_respects_date_range(client, profil, monkeypatch):
+    from app.routers import laporan as laporan_router
+
+    captured = {}
+    orig_pdf = laporan_router._pdf_response
+
+    async def spy_pdf(template: str, ctx: dict, filename: str):
+        captured["rows"] = ctx["rows"]
+        return await orig_pdf(template, ctx, filename)
+
+    monkeypatch.setattr(laporan_router, "_pdf_response", spy_pdf)
+
+    await client.post("/api/jurnal", json={
+        "tanggal": "2026-10-01", "waktu": "08:00", "kelompok": "XI RPL 1",
+        "fokus": "Pembentukan Karakter", "topik": "Awal Oktober", "tindak_lanjut": "A",
+        "durasi_menit": 30})
+    await client.post("/api/jurnal", json={
+        "tanggal": "2026-10-20", "waktu": "09:00", "kelompok": "XI RPL 1",
+        "fokus": "Pembentukan Karakter", "topik": "Akhir Oktober", "tindak_lanjut": "B",
+        "durasi_menit": 45})
+    r = await client.get("/api/laporan/jurnal.pdf", params={"dari": "2026-10-15", "sampai": "2026-10-25"})
+    assert r.status_code == 200 and r.content[:5] == b"%PDF-"
+    assert [row["topik"] for row in captured["rows"]] == ["Akhir Oktober"]

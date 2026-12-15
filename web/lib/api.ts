@@ -10,18 +10,48 @@ export class ApiError extends Error {
   }
 }
 
+export function formatApiErrorDetail(data: unknown, fallback = ""): string {
+  if (typeof data === "string") return data || fallback;
+  if (data && typeof data === "object" && "detail" in data) {
+    const d = (data as { detail: unknown }).detail;
+    if (typeof d === "string") return d || fallback;
+    if (Array.isArray(d)) {
+      const joined = d
+        .map((item) =>
+          item && typeof item === "object" && "msg" in item && typeof (item as { msg: unknown }).msg === "string"
+            ? (item as { msg: string }).msg
+            : JSON.stringify(item)
+        )
+        .filter(Boolean)
+        .join("; ");
+      return joined || fallback;
+    }
+    if (d !== undefined && d !== null) return JSON.stringify(d);
+  }
+  return fallback;
+}
+
 export function buildUrl(
   path: string,
   params?: Record<string, string | number | boolean | undefined | null>
 ): string {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-  const url = new URL(path, baseUrl);
+  const baseUrl = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").trim();
+  const qs = new URLSearchParams();
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== "") {
-        url.searchParams.set(key, String(value));
+        qs.set(key, String(value));
       }
     }
+  }
+  const query = qs.toString();
+  if (baseUrl === "" || baseUrl === "/") {
+    const normalized = path.startsWith("/") ? path : `/${path}`;
+    return query ? `${normalized}?${query}` : normalized;
+  }
+  const url = new URL(path, baseUrl);
+  if (query) {
+    url.search = query;
   }
   return url.toString();
 }
@@ -58,10 +88,18 @@ async function request<T>(
   });
 
   if (!res.ok) {
+    if (
+      res.status === 401 &&
+      typeof window !== "undefined" &&
+      !path.startsWith("/api/auth/") &&
+      window.location.pathname !== "/login"
+    ) {
+      window.location.replace("/login");
+    }
     let detail = "";
     try {
-      const data = await res.json();
-      detail = data.detail || (typeof data === "string" ? data : JSON.stringify(data));
+      const data: unknown = await res.json();
+      detail = formatApiErrorDetail(data, res.statusText);
     } catch {
       detail = res.statusText;
     }
